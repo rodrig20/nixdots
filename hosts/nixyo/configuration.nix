@@ -49,7 +49,6 @@
     networking = {
       enable = true;
       hostName = "nixyo";
-      warp.enable = true;
     };
     audio.enable = true;
     users = {

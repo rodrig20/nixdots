@@ -52,9 +52,6 @@ in
       // lib.optionalAttrs (noctalia.enable && noctalia.plugins.colorPicker.enable) {
         "noctalia.noctalia-plugins.color-picker" = hyprdot "noctalia/noctalia-plugins/color-picker";
       }
-      // lib.optionalAttrs (noctalia.enable && noctalia.plugins.mirror.enable) {
-        "noctalia.noctalia-plugins.mirror" = hyprdot "noctalia/noctalia-plugins/mirror";
-      }
       // lib.optionalAttrs (noctalia.enable && noctalia.plugins.regionRecorder.enable) {
         "noctalia.noctalia-plugins.region-recorder" = hyprdot "noctalia/noctalia-plugins/region-recorder";
       }

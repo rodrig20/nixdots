@@ -9,16 +9,6 @@ in
     enable = lib.mkEnableOption "Noctalia v5 desktop shell";
 
     plugins = {
-      mirror.enable = lib.mkOption {
-        type = lib.types.bool;
-        default = true;
-        description = "wl-screen-mirror plugin (output mirroring widget).";
-      };
-      warp.enable = lib.mkOption {
-        type = lib.types.bool;
-        default = true;
-        description = "Cloudflare Warp plugin (needs the warp-svc service and a registered client).";
-      };
       colorPicker.enable = lib.mkOption {
         type = lib.types.bool;
         default = true;
@@ -87,9 +77,7 @@ in
 
         plugins = {
           enabled =
-            lib.optionals cfg.plugins.mirror.enable [ "elijaharch/wl-screen-mirror" ]
-            ++ lib.optionals cfg.plugins.warp.enable [ "levi/warp" ]
-            ++ lib.optionals cfg.plugins.colorPicker.enable [ "oldirtty/color_picker" ]
+            lib.optionals cfg.plugins.colorPicker.enable [ "oldirtty/color_picker" ]
             ++ lib.optionals cfg.plugins.regionRecorder.enable [ "h-jangra/region-recorder" ]
             ++ lib.optionals cfg.plugins.ocr.enable [ "fel/ocr" ];
         };
@@ -112,9 +100,6 @@ in
   }
 
     # Use per-tool modules so they keep their config and share a single store path.
-    (lib.mkIf cfg.plugins.mirror.enable {
-      userSettings.programs.wl-mirror.enable = lib.mkDefault true;
-    })
     (lib.mkIf cfg.plugins.colorPicker.enable {
       userSettings.programs.hyprpicker.enable = lib.mkDefault true;
     })

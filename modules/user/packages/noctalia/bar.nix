@@ -80,9 +80,7 @@ lib.mkIf config.userSettings.programs.noctalia.enable (lib.mkMerge [
               members = [
                 "caffeine"
                 "clipboard"
-              ]
-              ++ lib.optional pg.mirror.enable "mirror"
-              ++ lib.optional pg.warp.enable "warp";
+              ];
               opacity = 1.0;
               padding = 6.0;
             }
@@ -135,17 +133,6 @@ lib.mkIf config.userSettings.programs.noctalia.enable (lib.mkMerge [
   }
 
   # Overrides the plugin's own clicks (only when the plugin is on).
-  (lib.mkIf pg.warp.enable {
-    programs.noctalia.settings.widget.warp = {
-      type = "levi/warp:warp";
-
-      actions = {
-        left = "exec noctalia msg plugin levi/warp:service all toggle;sleep 0.1;noctalia msg plugin levi/warp:service all refresh";
-        right = "exec noctalia msg panel-toggle levi/warp:panel";
-      };
-    };
-  })
-
   (lib.mkIf pg.colorPicker.enable {
     programs.noctalia.settings.widget.color_picker = {
       type = "oldirtty/color_picker:widget";
