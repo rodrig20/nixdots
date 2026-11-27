@@ -38,7 +38,8 @@ jobs:
             echo "NIXCACHE_SIGNING_KEY_FILE=$RUNNER_TEMP/signing-key" >> "$GITHUB_ENV"
             echo ">>> Signing key configured"
           else
-            echo "::notice::NIX_SIGNING_KEY not set — cache will be unsigned and rejected by require-sigs clients"
+            echo "::error::NIX_SIGNING_KEY is required; refusing to publish unsigned NARs" >&2
+            exit 1
           fi
 
       # Reuse what publish-cache.yml already uploaded instead of rebuilding it.
