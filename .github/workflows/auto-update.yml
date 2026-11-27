@@ -255,6 +255,7 @@ jobs:
         id: commit
         if: github.ref == 'refs/heads/main'
         run: |
+          echo "changed=false" >> "$GITHUB_OUTPUT"
           if git diff --quiet -- flake.lock flake.nix; then
             echo "No changes to commit."
             exit 0
@@ -270,6 +271,7 @@ jobs:
           git fetch origin main:refs/remotes/origin/main
           git rebase origin/main
           git push origin HEAD:main
+          echo "changed=true" >> "$GITHUB_OUTPUT"
 
       # The proxy only exists to serve the builds above; shut it down even when
       # an earlier step failed (no-op if it never started).
@@ -277,11 +279,13 @@ jobs:
         if: always()
         run: source lib/cache-builder.sh && stop_self_substituter
 
-      # Publish the paths built in this run to our GHCR cache. The commit above
-      # went out with GITHUB_TOKEN, which does NOT trigger other workflows, so
-      # this step is what actually updates the cache from the scheduled update.
+      # Publish only when the commit above actually pushed a change: with no
+      # input bump the closure is unchanged and publish-cache.yml already ran
+      # for any other push to main. The commit went out with GITHUB_TOKEN,
+      # which does NOT trigger other workflows, so this step is what updates
+      # the cache after an input/version bump.
       - name: Publish binary cache
-        if: ${{ steps.commit.outcome == 'success' }}
+        if: ${{ steps.commit.outputs.changed == 'true' }}
         env:
           NIXCACHE_REPO: ${{ github.repository }}
           NIXCACHE_CONFIG_DIR: .
