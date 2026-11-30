@@ -1,10 +1,19 @@
 # Agenix settings: SSH identity used to decrypt .age secrets via Home Manager,
-# plus the two system-level password hashes consumed by sysusers.
+# plus the per-host password hashes consumed by sysusers.
 { config, lib, inputs, ... }:
 
 let
   cfg = config.systemSettings.agenix;
   user = config.systemSettings.users.name;
+
+  # Password secrets are named per host (and per user), so no host name is
+  # hardcoded here. Override the two name options if a host uses different names.
+  passwordSecret = name: {
+    file = ../../secrets + "/${name}.age";
+    owner = "root";
+    group = "root";
+    mode = "0400";
+  };
 in
 {
   options.systemSettings.agenix = {
@@ -12,12 +21,31 @@ in
 
     identityPath = lib.mkOption {
       type = lib.types.str;
-      default = "/home/${config.systemSettings.users.name}/.ssh/id_ed25519_agenix";
+      default = "/home/${user}/.ssh/id_ed25519_agenix";
       description = ''
         SSH private key used to decrypt .age files.
         The matching public key must be a recipient in agenix-rules.nix (repo root).
       '';
       example = "/home/user/.ssh/id_ed25519";
+    };
+
+    rootPasswordSecretName = lib.mkOption {
+      type = lib.types.str;
+      default = "${config.networking.hostName}-root-password";
+      description = ''
+        Name (without the `.age` suffix) of the secret holding the root password
+        hash. Defaults to `<host>-root-password`; the file is read from
+        `secrets/<name>.age`.
+      '';
+    };
+
+    userPasswordSecretName = lib.mkOption {
+      type = lib.types.str;
+      default = "${config.networking.hostName}-${user}-password";
+      description = ''
+        Name (without the `.age` suffix) of the secret holding the user's
+        password hash. Defaults to `<host>-<user>-password`.
+      '';
     };
   };
 
@@ -28,28 +56,16 @@ in
     home-manager.users.${user}.age.identityPaths = lib.mkForce [ cfg.identityPath ];
 
     age = {
-      identityPaths = [
-        "${cfg.identityPath}"
-      ];
+      identityPaths = [ cfg.identityPath ];
       secrets = {
-        nixyo-root-password = {
-          file = ../../secrets/nixyo-root-password.age;
-          owner = "root";
-          group = "root";
-          mode = "0400";
-        };
-        nixyo-rodri-password = {
-          file = ../../secrets/nixyo-rodri-password.age;
-          owner = "root";
-          group = "root";
-          mode = "0400";
-        };
+        ${cfg.rootPasswordSecretName} = passwordSecret cfg.rootPasswordSecretName;
+        ${cfg.userPasswordSecretName} = passwordSecret cfg.userPasswordSecretName;
       };
     };
 
     # Durable passwords: /etc/shadow lives on the wiped root subvolume, so a
-    # hashedPasswordFile from the Nix store is required.
-    users.users.root.hashedPasswordFile = config.age.secrets.nixyo-root-password.path;
-    users.users.${user}.hashedPasswordFile = config.age.secrets.nixyo-rodri-password.path;
+    # hashedPasswordFile from an agenix-decrypted secret is required.
+    users.users.root.hashedPasswordFile = config.age.secrets.${cfg.rootPasswordSecretName}.path;
+    users.users.${user}.hashedPasswordFile = config.age.secrets.${cfg.userPasswordSecretName}.path;
   };
 }

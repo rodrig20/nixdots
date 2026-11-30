@@ -1,6 +1,6 @@
 # NixOS Configuration
 
-Personal NixOS flake for **NixYo** (Lenovo Yoga Slim 7 14ILL10). Most modules are self-contained and have an `enable` option, so each host turns on only what it needs. Adding a machine means adding a new `hosts/<name>/` directory.
+Personal NixOS flake for multiple machines. Each host lives in `hosts/<host>/`; most modules are self-contained and have an `enable` option, so each host turns on only what it needs. Adding a machine means adding a new `hosts/<host>/` directory.
 
 ## Documentation
 
@@ -17,10 +17,10 @@ The long-form docs are in the [GitHub wiki](https://github.com/rodrig20/nixdots/
 ```bash
 git clone git@github.com:rodrig20/nixdots.git ~/nixdots
 cd ~/nixdots
-sudo nixos-rebuild switch --flake .#nixyo
+sudo nixos-rebuild switch --flake .#<host>
 ```
 
-With `systemSettings.nh` enabled and the flake set in the host config, run `sudo nh os switch`.
+Pick `<host>` from `hosts/` (or run `nix flake show`). With `systemSettings.nh` enabled and the flake set in the host config, run `sudo nh os switch`.
 
 The fresh install is manual and **DESTRUCTIVE**. Follow the [wiki Install page](https://github.com/rodrig20/nixdots/wiki/Install) instead of doing it from memory. Keep `luks.key` out of git. The `secrets/*.age` files are agenix-encrypted and safe to track.
 
@@ -29,7 +29,7 @@ The fresh install is manual and **DESTRUCTIVE**. Follow the [wiki Install page](
 | Path | Purpose |
 |---|---|
 | `flake.nix` | Entry point; auto-detects every directory under `hosts/` |
-| `hosts/<name>/` | One machine per directory: `configuration.nix`, `hardware-configuration.nix`, optional `hardware/<name>.nix` |
+| `hosts/<host>/` | One machine per directory: `configuration.nix`, `hardware-configuration.nix`, optional `hardware/<host>.nix` |
 | `modules/system/` | System modules under `systemSettings.*` (mostly `<name>.enable`) |
 | `modules/user/` | Home Manager modules under `userSettings.*` (mostly `programs.<name>.enable`) |
 | `config/` | Static config symlinked into `~/.config` (e.g. `hypr/`) |
