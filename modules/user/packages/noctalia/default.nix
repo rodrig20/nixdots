@@ -24,6 +24,11 @@ in
         default = true;
         description = "IdeaPad Conservation Mode plugin (control Lenovo battery conservation mode from the Control Center).";
       };
+      caffeinatePlus.enable = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+        description = "Caffeinate Plus plugin (timed caffeine sessions with a bar countdown).";
+      };
       regionRecorder.enable = lib.mkOption {
         type = lib.types.bool;
         default = true;
@@ -90,6 +95,7 @@ in
             lib.optionals cfg.plugins.colorPicker.enable [ "oldirtty/color_picker" ]
             ++ lib.optionals cfg.plugins.protonVpn.enable [ "riversyx/noctaproton-vpn" ]
             ++ lib.optionals cfg.plugins.ideapadConservation.enable [ "lux/ideapad-conservation-mode" ]
+            ++ lib.optionals cfg.plugins.caffeinatePlus.enable [ "jonfriesen/caffeinate-plus" ]
             ++ lib.optionals cfg.plugins.regionRecorder.enable [ "h-jangra/region-recorder" ]
             ++ lib.optionals cfg.plugins.ocr.enable [ "fel/ocr" ];
 

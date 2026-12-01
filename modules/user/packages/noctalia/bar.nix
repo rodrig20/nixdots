@@ -77,11 +77,12 @@ lib.mkIf config.userSettings.programs.noctalia.enable (lib.mkMerge [
               enabled = true;
               fill = "surface_container";
               id = "g3";
-              members = [
-                "caffeine"
-                "clipboard"
-              ]
-              ++ lib.optional pg.protonVpn.enable "protonvpn";
+              members = lib.optionals (!pg.caffeinatePlus.enable) [ "caffeine" ]
+                ++ lib.optionals pg.caffeinatePlus.enable [ "caffeinate-plus" ]
+                ++ [
+                  "clipboard"
+                ]
+                ++ lib.optional pg.protonVpn.enable "protonvpn";
               opacity = 1.0;
               padding = 6.0;
             }
@@ -137,6 +138,13 @@ lib.mkIf config.userSettings.programs.noctalia.enable (lib.mkMerge [
   (lib.mkIf pg.protonVpn.enable {
     programs.noctalia.settings.widget.protonvpn = {
       type = "riversyx/noctaproton-vpn:bar";
+    };
+  })
+
+  # Caffeinate Plus: replaces the built-in caffeine icon with a timed countdown.
+  (lib.mkIf pg.caffeinatePlus.enable {
+    programs.noctalia.settings.widget."caffeinate-plus" = {
+      type = "jonfriesen/caffeinate-plus:caffeine";
     };
   })
 
