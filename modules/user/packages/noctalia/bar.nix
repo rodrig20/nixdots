@@ -145,6 +145,12 @@ lib.mkIf config.userSettings.programs.noctalia.enable (lib.mkMerge [
   (lib.mkIf pg.caffeinatePlus.enable {
     programs.noctalia.settings.widget."caffeinate-plus" = {
       type = "jonfriesen/caffeinate-plus:caffeine";
+      scroll_repeat = "steps";
+
+      actions = {
+        scroll_up = "plugin jonfriesen/caffeinate-plus:service all add -${toString pg.caffeinatePlus.scrollStepMinutes}";
+        scroll_down = "plugin jonfriesen/caffeinate-plus:service all add ${toString pg.caffeinatePlus.scrollStepMinutes}";
+      };
     };
   })
 

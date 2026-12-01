@@ -24,10 +24,17 @@ in
         default = true;
         description = "IdeaPad Conservation Mode plugin (control Lenovo battery conservation mode from the Control Center).";
       };
-      caffeinatePlus.enable = lib.mkOption {
-        type = lib.types.bool;
-        default = true;
-        description = "Caffeinate Plus plugin (timed caffeine sessions with a bar countdown).";
+      caffeinatePlus = {
+        enable = lib.mkOption {
+          type = lib.types.bool;
+          default = true;
+          description = "Caffeinate Plus plugin (timed caffeine sessions with a bar countdown).";
+        };
+        scrollStepMinutes = lib.mkOption {
+          type = lib.types.ints.between 1 120;
+          default = 15;
+          description = "Minutes added/removed per scroll step on the Caffeinate Plus bar widget.";
+        };
       };
       regionRecorder.enable = lib.mkOption {
         type = lib.types.bool;
@@ -120,6 +127,9 @@ in
         plugin_settings = {
           "fel/ocr" = {
             languages = "por+eng";
+          };
+          "jonfriesen/caffeinate-plus" = {
+            scroll_step_minutes = cfg.plugins.caffeinatePlus.scrollStepMinutes;
           };
         };
 
