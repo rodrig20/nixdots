@@ -19,6 +19,11 @@ in
         default = true;
         description = "NoctaProton VPN plugin (controls Proton VPN from the bar).";
       };
+      ideapadConservation.enable = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+        description = "IdeaPad Conservation Mode plugin (control Lenovo battery conservation mode from the Control Center).";
+      };
       regionRecorder.enable = lib.mkOption {
         type = lib.types.bool;
         default = true;
@@ -84,6 +89,7 @@ in
           enabled =
             lib.optionals cfg.plugins.colorPicker.enable [ "oldirtty/color_picker" ]
             ++ lib.optionals cfg.plugins.protonVpn.enable [ "riversyx/noctaproton-vpn" ]
+            ++ lib.optionals cfg.plugins.ideapadConservation.enable [ "lux/ideapad-conservation-mode" ]
             ++ lib.optionals cfg.plugins.regionRecorder.enable [ "h-jangra/region-recorder" ]
             ++ lib.optionals cfg.plugins.ocr.enable [ "fel/ocr" ];
 
