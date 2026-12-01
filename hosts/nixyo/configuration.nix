@@ -49,6 +49,7 @@
     networking = {
       enable = true;
       hostName = "nixyo";
+      protonVpn.enable = true;
     };
     audio.enable = true;
     users = {

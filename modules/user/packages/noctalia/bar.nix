@@ -80,7 +80,8 @@ lib.mkIf config.userSettings.programs.noctalia.enable (lib.mkMerge [
               members = [
                 "caffeine"
                 "clipboard"
-              ];
+              ]
+              ++ lib.optional pg.protonVpn.enable "protonvpn";
               opacity = 1.0;
               padding = 6.0;
             }
@@ -131,6 +132,13 @@ lib.mkIf config.userSettings.programs.noctalia.enable (lib.mkMerge [
       };
     };
   }
+
+  # NoctaProton VPN: shield widget in the utility group.
+  (lib.mkIf pg.protonVpn.enable {
+    programs.noctalia.settings.widget.protonvpn = {
+      type = "riversyx/noctaproton-vpn:bar";
+    };
+  })
 
   # Overrides the plugin's own clicks (only when the plugin is on).
   (lib.mkIf pg.colorPicker.enable {
