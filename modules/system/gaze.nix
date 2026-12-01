@@ -106,5 +106,14 @@ in
         enableForUsers = false;
       };
     };
+
+    # With impermanence this must persist, otherwise face login can't unlock the login keyring.
+    # Mode must be 0700: gazed uses StateDirectoryMode=0700 and gaze keyring rejects unsafe perms.
+    environment.persistence.${config.systemSettings.impermanence.persistentStoragePath} =
+      lib.mkIf config.systemSettings.impermanence.enable {
+        directories = [
+          { directory = "/var/lib/gaze"; mode = "0700"; }
+        ];
+      };
   };
 }

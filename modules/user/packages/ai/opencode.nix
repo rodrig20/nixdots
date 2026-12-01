@@ -376,12 +376,10 @@ let
     '';
   };
 
-  # OpenRouter key from agenix secret (decrypted at activation). Fallback to openrouterApiKey option.
-  openrouterSecretKey = lib.optionalAttrs (
-    config ? age && config.age ? secrets && builtins.hasAttr "openrouter-api-key" config.age.secrets
-  ) {
-    value = builtins.readFile config.age.secrets.openrouter-api-key.path;
-  };
+  # Stable symlink created by agenix at activation. The decrypted key stays in
+  # $XDG_RUNTIME_DIR; OpenCode reads it from here at runtime via {file:...}.
+  # No plaintext key ever enters the Nix store (or the published cache).
+  openrouterKeyFile = "${config.xdg.configHome}/opencode/openrouter-api-key";
 in
 {
   options.userSettings.programs.opencode = {
@@ -389,10 +387,17 @@ in
 
     useOllama = lib.mkEnableOption "Ollama (local) provider for OpenCode";
 
-    openrouterApiKey = lib.mkOption {
-      type = lib.types.nullOr lib.types.str;
-      default = null;
-      description = "OpenRouter API key. Falls back to agenix secret secrets/openrouter-api-key.age if set.";
+    openrouterApiKeyFile = lib.mkOption {
+      type = lib.types.str;
+      default = openrouterKeyFile;
+      description = ''
+        Absolute path to a file containing the OpenRouter API key.
+
+        OpenCode reads this file at runtime via `{file:...}` substitution, so
+        the key itself is never written to the Home Manager config (and never
+        ends up in the Nix store / published cache). Defaults to the stable
+        symlink created by agenix for `secrets/openrouter-api-key.age`.
+      '';
     };
 
     cli = lib.mkOption {
@@ -481,23 +486,24 @@ in
   config = lib.mkIf cfg.enable {
     age.secrets.openrouter-api-key = {
       file = ../../../../secrets/openrouter-api-key.age;
+      path = openrouterKeyFile;
     };
     programs.opencode = {
       enable = true;
       extraPackages = [ pkgs.git ] ++ cfg.extraPackages;
-      settings =
+      settings = lib.recursiveUpdate
         (lib.recursiveUpdate defaultSettings cfg.settings)
-        // {
+        {
           plugin = defaultPlugins ++ (cfg.settings.plugin or [ ]);
-        }
-        // lib.optionalAttrs (openrouterSecretKey ? null && openrouterSecretKey.value != null) {
+          # Merge instead of `//`: a `//` here would replace the whole provider
+          # attrset and silently drop `provider.ollama`.
           provider = {
             openrouter = {
               npm = "@ai-sdk/openai-compatible";
               name = "OpenRouter";
               options = {
                 baseURL = "https://openrouter.ai/api/v1";
-                apiKey = openrouterSecretKey.value or cfg.openrouterApiKey;
+                apiKey = "{file:${cfg.openrouterApiKeyFile}}";
               };
             };
           };

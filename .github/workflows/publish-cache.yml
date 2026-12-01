@@ -35,14 +35,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
-      - uses: cachix/install-nix-action@v31
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
 
-      # The signing key turns into NIXCACHE_SIGNING_KEY_FILE; without it the
-      # pipeline still uploads, but clients with require-sigs = true reject
-      # the NARs. The .pub sibling is what update_cache_index embeds in the
-      # cache-index manifest.
+      # The signing key turns into NIXCACHE_SIGNING_KEY_FILE and is mandatory:
+      # unsigned NARs are rejected by clients that trust our public key.
+      # The .pub sibling is what update_cache_index embeds in the cache-index
+      # manifest, so a missing key must fail before anything is published.
       - name: Setup signing key
         env:
           NIX_SIGNING_KEY: ${{ secrets.NIX_SIGNING_KEY }}
@@ -54,8 +56,8 @@ jobs:
             echo "NIXCACHE_SIGNING_KEY_FILE=$RUNNER_TEMP/signing-key" >> "$GITHUB_ENV"
             echo ">>> Signing key configured ($(cat "$RUNNER_TEMP/signing-key.pub"))"
           else
-            echo "::notice::NIX_SIGNING_KEY not set — cache will be unsigned and rejected by require-sigs clients"
-            echo ">>> No signing key configured"
+            echo "::error::NIX_SIGNING_KEY is required; refusing to publish unsigned NARs" >&2
+            exit 1
           fi
 
       # The pipeline authenticates to GHCR itself through GITHUB_TOKEN
