@@ -49,7 +49,7 @@
     networking = {
       enable = true;
       hostName = "nixyo";
-      warp.enable = true;
+      protonVpn.enable = true;
     };
     audio.enable = true;
     users = {

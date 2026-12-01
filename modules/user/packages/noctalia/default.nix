@@ -9,20 +9,25 @@ in
     enable = lib.mkEnableOption "Noctalia v5 desktop shell";
 
     plugins = {
-      mirror.enable = lib.mkOption {
-        type = lib.types.bool;
-        default = true;
-        description = "wl-screen-mirror plugin (output mirroring widget).";
-      };
-      warp.enable = lib.mkOption {
-        type = lib.types.bool;
-        default = true;
-        description = "Cloudflare Warp plugin (needs the warp-svc service and a registered client).";
-      };
       colorPicker.enable = lib.mkOption {
         type = lib.types.bool;
         default = true;
         description = "Color picker plugin.";
+      };
+      protonVpn.enable = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+        description = "NoctaProton VPN plugin (controls Proton VPN from the bar).";
+      };
+      ideapadConservation.enable = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+        description = "IdeaPad Conservation Mode plugin (control Lenovo battery conservation mode from the Control Center).";
+      };
+      caffeinatePlus.enable = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+        description = "Caffeinate Plus plugin (timed caffeine sessions with a bar countdown).";
       };
       regionRecorder.enable = lib.mkOption {
         type = lib.types.bool;
@@ -87,11 +92,28 @@ in
 
         plugins = {
           enabled =
-            lib.optionals cfg.plugins.mirror.enable [ "elijaharch/wl-screen-mirror" ]
-            ++ lib.optionals cfg.plugins.warp.enable [ "levi/warp" ]
-            ++ lib.optionals cfg.plugins.colorPicker.enable [ "oldirtty/color_picker" ]
+            lib.optionals cfg.plugins.colorPicker.enable [ "oldirtty/color_picker" ]
+            ++ lib.optionals cfg.plugins.protonVpn.enable [ "riversyx/noctaproton-vpn" ]
+            ++ lib.optionals cfg.plugins.ideapadConservation.enable [ "lux/ideapad-conservation-mode" ]
+            ++ lib.optionals cfg.plugins.caffeinatePlus.enable [ "jonfriesen/caffeinate-plus" ]
             ++ lib.optionals cfg.plugins.regionRecorder.enable [ "h-jangra/region-recorder" ]
             ++ lib.optionals cfg.plugins.ocr.enable [ "fel/ocr" ];
+
+          # An explicit list replaces the built-in sources, so re-add them.
+          source = [
+            {
+              name = "official";
+              kind = "git";
+              location = "https://github.com/noctalia-dev/official-plugins";
+              enabled = true;
+            }
+            {
+              name = "community";
+              kind = "git";
+              location = "https://github.com/noctalia-dev/community-plugins";
+              enabled = true;
+            }
+          ];
         };
 
         # Plugin settings (base layer; GUI edits in settings.toml win).
@@ -112,9 +134,6 @@ in
   }
 
     # Use per-tool modules so they keep their config and share a single store path.
-    (lib.mkIf cfg.plugins.mirror.enable {
-      userSettings.programs.wl-mirror.enable = lib.mkDefault true;
-    })
     (lib.mkIf cfg.plugins.colorPicker.enable {
       userSettings.programs.hyprpicker.enable = lib.mkDefault true;
     })

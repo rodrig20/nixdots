@@ -67,7 +67,6 @@ State kept across reboots, by module:
 | `impermanence.nix` (base) | `/etc/machine-id`, `/var/log`, `/var/lib/nixos`, `/var/lib/systemd/coredump` |
 | `hardware` | `/var/lib/bluetooth` (paired devices) |
 | `networking` | `/etc/NetworkManager/system-connections`; SSH host keys only while `services.openssh.enable` |
-| `networking/warp` | `/var/lib/cloudflare-warp` (one-time `warp-cli` registration) |
 | `boot/secureboot` | `/var/lib/sbctl` (Secure Boot keys, needed to boot in user mode) |
 | `packages/ollama` | `/var/lib/ollama` (pulled models; static `ollama` user so systemd does not migrate the bind mount to `/var/lib/private/ollama`) |
 | `packages/virtualisation/libvirt` | `/var/lib/libvirt` (imperative VMs) |
