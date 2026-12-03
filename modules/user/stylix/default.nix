@@ -17,6 +17,8 @@ in
     stylix = {
       enable = true;
 
+      autoEnable = true;
+
       base16Scheme = theme.scheme;
 
       polarity = theme.polarity;
@@ -30,28 +32,14 @@ in
       };
 
       targets.noctalia = {
-        enable = true;
         opacity.enable = false;
         image.enable = false;
       };
 
-      targets.gtk.enable = true;
-      targets.qt.enable = true;
-      targets.ghostty.enable = true;
-      targets.hyprland.enable = true;
-      targets.opencode.enable = true;
-      targets.vesktop.enable = true;
-      targets.micro.enable = true;
-      targets.yazi.enable = true;
-      targets.firefox.enable = true;
       targets.zen-browser = {
         enable = true;
         profileNames = [ "default" ];
       };
-      targets.btop.enable = true;
-      targets.vscode.enable = true;
-      targets.mpv.enable = true;
-      targets.neovim.enable = true;
     };
 
     # Stylix owns the cursor theme/size; hyprcursor format is still ours.
