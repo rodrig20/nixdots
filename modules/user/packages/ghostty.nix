@@ -11,6 +11,10 @@ in
     programs.ghostty = {
       enable = true;
       settings = {
+        # Install the xterm-ghostty terminfo on SSH hosts (fallback: xterm-256color).
+        shell-integration = "detect";
+        shell-integration-features = "cursor,no-sudo,title,path,ssh-env,ssh-terminfo";
+
         # Two-level word navigation: plain Alt stops at `/` (WORDCHARS
         # is trimmed in shell/default.nix), Alt+Shift covers whole paths
         # via custom zsh widgets bound to the sequences below.

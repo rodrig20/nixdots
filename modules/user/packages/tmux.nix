@@ -28,8 +28,13 @@ in
         prefix-highlight
       ];
       extraConfig = ''
-        # Truecolor passthrough for Ghostty.
-        set-option -sa terminal-features ",xterm-ghostty:RGB"
+        # Truecolor, clipboard, focus events and passthrough for the outer terminal.
+        set-option -sa terminal-features ',xterm-ghostty:RGB'
+        set-option -sa terminal-features ',xterm-256color:RGB'
+        set-option -sa terminal-features ',tmux-256color:RGB'
+        set-option -g set-clipboard on
+        set-option -g focus-events on
+        set-option -g allow-passthrough on
 
         # Intuitive splits that keep the current directory.
         bind | split-window -h -c "#{pane_current_path}"

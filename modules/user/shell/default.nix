@@ -29,6 +29,13 @@ in
         WORDCHARS=''${WORDCHARS//\/}
         setopt interactivecomments
 
+        # Fallback TERM for SSH outside Ghostty's integration (e.g. inside tmux).
+        if (( ! $+functions[ssh] )); then
+          ssh() {
+            TERM=xterm-256color command ssh "$@"
+          }
+        fi
+
         # Alt+Shift variants of the above include slashes again (see ghostty.nix).
         backward-kill-word-with-slashes() {
           local WORDCHARS="''${WORDCHARS}/"
