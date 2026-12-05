@@ -425,15 +425,6 @@ in
       description = "Extra settings merged over the recommended opencode defaults (opencode.json).";
     };
 
-    tui = lib.mkOption {
-      type = lib.types.attrs;
-      # Empty: OpenCode migrated tui.json into cli.json, and the TUI only
-      # reads cli.json now. Keeping attention here would silently reset it
-      # to defaults (off/off/0.4) on every rebuild.
-      default = { };
-      description = "Legacy TUI config (tui.json). Unused by OpenCode >= 2; attention lives in cli.";
-    };
-
     context = lib.mkOption {
       type = lib.types.lines;
       default = "";
@@ -509,7 +500,7 @@ in
           };
         };
       cli = cfg.cli;
-      tui = cfg.tui;
+      tui = lib.mkForce { };
       context = cfg.context;
       commands =
         if builtins.isAttrs cfg.commands then
