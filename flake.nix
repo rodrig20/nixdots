@@ -76,7 +76,7 @@
 
     # ADHD-friendly output style skill for OpenCode.
     i-have-adhd = {
-      url = "github:ayghri/i-have-adhd/v0.4.1";
+      url = "github:ayghri/i-have-adhd/v0.5.0";
       flake = false;
     };
 
