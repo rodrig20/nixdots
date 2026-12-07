@@ -113,7 +113,14 @@ in
           {
             type = "command";
             key = "│ ├󰶟  ";
-            text = "birth_install=$(stat -c %W /); current=$(date +%s); time_progression=$((current - birth_install)); days_difference=$((time_progression / 86400)); echo $days_difference days";
+            text = ''
+              for ref in /persistent /nix /; do
+                birth=$(stat -c %W "$ref" 2>/dev/null || echo 0)
+                [ "$birth" -gt 0 ] && break
+              done
+              [ "$birth" -gt 0 ] || birth=$(stat -c %Y /)
+              echo $(( ( $(date +%s) - birth ) / 86400 )) days
+            '';
           }
 
           {
