@@ -44,7 +44,7 @@
     };
 
     gaze = {
-      url = "github:GunduLabs/gaze/v0.6.0";
+      url = "github:GunduLabs/gaze/v0.6.1";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -104,6 +104,10 @@
     let
       system = "x86_64-linux";
 
+      # Package overrides for flake inputs, so modules keep using
+      # `inputs.<name>.packages.<system>` unchanged.
+      patchedInputs = import ./overrides { inherit inputs; };
+
       hosts = builtins.filter (x: x != null) (
         map (name:
           if (builtins.readDir ./hosts).${name} == "directory" then name else null
@@ -124,7 +128,7 @@
           value = nixpkgs.lib.nixosSystem {
             inherit system;
 
-            specialArgs = { inherit inputs; };
+            specialArgs = { inputs = patchedInputs; };
 
             modules = [
               (./hosts + "/${host}" + "/configuration.nix")
@@ -139,7 +143,7 @@
                 home-manager.useUserPackages = true;
                 home-manager.backupFileExtension = "bak";
                 home-manager.overwriteBackup = true;
-                home-manager.extraSpecialArgs = { inherit inputs; };
+                home-manager.extraSpecialArgs = { inputs = patchedInputs; };
                 home-manager.sharedModules = [ inputs.agenix.homeManagerModules.default ];
               }
 
