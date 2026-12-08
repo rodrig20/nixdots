@@ -12,14 +12,19 @@ from ghcr import ghcr_fetch, ghcr_fetch_blob
 class CacheIndex:
     def __init__(self):
         self._index: dict | None = None
+        self._nar_map: dict[str, str] = {}
         self._lock = threading.Lock()
         self._last_fetch = 0.0
         self._index_file = INDEX_DIR / "cache-index.json"
 
+    def _refresh_if_stale(self):
+        """Reload the index when the TTL expires. Caller holds the lock."""
+        if time.time() - self._last_fetch > INDEX_TTL:
+            self._refresh()
+
     def get(self) -> dict:
         with self._lock:
-            if time.time() - self._last_fetch > INDEX_TTL:
-                self._refresh()
+            self._refresh_if_stale()
             return self._index or {"entries": {}, "gc_roots": []}
 
     def force_refresh(self) -> int:
@@ -54,21 +59,32 @@ class CacheIndex:
             except json.JSONDecodeError:
                 pass
 
+        self._rebuild_nar_map()
         self._last_fetch = time.time()
+
+    def _rebuild_nar_map(self):
+        """Index NAR filename -> OCI blob digest for O(1) request lookups."""
+        nar_map: dict[str, str] = {}
+        for entry in (self._index or {}).get("entries", {}).values():
+            narinfo = entry.get("narinfo", "")
+            for line in narinfo.splitlines():
+                if line.startswith("URL: "):
+                    url = line[len("URL: "):].strip()
+                    digest = entry.get("nar_digest")
+                    if digest:
+                        nar_map[url.rsplit("/", 1)[-1]] = digest
+                    break
+        self._nar_map = nar_map
 
     def lookup(self, store_hash: str) -> dict | None:
         index = self.get()
         return index.get("entries", {}).get(store_hash)
 
     def find_nar_digest(self, nar_basename: str) -> str | None:
-        """Find the OCI blob digest for a NAR file by searching narinfo URL fields."""
-        index = self.get()
-        for _hash, entry in index.get("entries", {}).items():
-            narinfo = entry.get("narinfo", "")
-            for line in narinfo.split("\n"):
-                if line.startswith("URL: ") and nar_basename in line:
-                    return entry.get("nar_digest")
-        return None
+        """Return the OCI blob digest for a cached NAR, if present."""
+        with self._lock:
+            self._refresh_if_stale()
+            return self._nar_map.get(nar_basename)
 
 
 cache_index = CacheIndex()

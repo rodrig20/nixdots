@@ -152,5 +152,10 @@ update_cache_index() {
         }')
 
     oci_push_manifest "cache-index" "$manifest"
-    info "Cache index updated ($(echo "$new_entries" | jq 'length') new entries)"
+
+    # One JSON receipt per uploaded path; merge-index.py keys new entries by
+    # store hash, so the receipt count matches the "N new" count it reports.
+    local new_entries
+    new_entries=$(jq -s 'length' "$receipts_file")
+    info "Cache index updated ($new_entries new entries)"
 }
