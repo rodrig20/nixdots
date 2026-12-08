@@ -1,4 +1,4 @@
-# Neovim: telescope + treesitter + LSP (nil, lua), Stylix themed.
+# Neovim: telescope + treesitter + LSP (nil, lua), neo-tree, nvim-cmp, Stylix themed.
 { config, pkgs, lib, ... }:
 
 let
@@ -15,8 +15,16 @@ in
 
       plugins = with pkgs.vimPlugins; [
         plenary-nvim
+        nvim-web-devicons
         telescope-nvim
+        neo-tree-nvim
         nvim-lspconfig
+        nvim-cmp
+        cmp-nvim-lsp
+        cmp-buffer
+        cmp-path
+        luasnip
+        cmp_luasnip
         (nvim-treesitter.withPlugins (p: [
           p.bash
           p.json
@@ -39,6 +47,12 @@ in
         lua-language-server
         alejandra
         fd
+        pyright
+        rust-analyzer
+        typescript-language-server
+        bash-language-server
+        yaml-language-server
+        vscode-json-languageserver
       ];
 
       initLua = ''
@@ -84,6 +98,68 @@ in
         -- Clear search highlight with <Esc><Esc>.
         vim.keymap.set("n", "<Esc><Esc>", "<cmd>nohlsearch<CR>", { desc = "Clear search highlight" })
 
+        -- Neo-tree (explorador de ficheiros, tipo sidebar do VS Code).
+        require("neo-tree").setup({
+          close_if_last_window = false,
+          popup_border_style = "rounded",
+          enable_git_status = true,
+          enable_diagnostics = true,
+          default_component_configs = {
+            container = { enable_character_fade = true },
+            indent = {
+              indent_size = 2,
+              padding = 1,
+              with_markers = true,
+              indent_marker = "│",
+              last_indent_marker = "└",
+              highlight = "NeoTreeIndentMarker",
+            },
+            icon = {
+              folder_closed = "",
+              folder_open = "",
+              folder_empty = "",
+              default = "*",
+            },
+            modification = { show = true },
+            git_status = {
+              symbols = {
+                added = "✚",
+                modified = "",
+                deleted = "✖",
+                renamed = "",
+                untracked = "★",
+              },
+            },
+          },
+          window = {
+            position = "left",
+            width = 30,
+            mappings = {
+              ["<2-LeftMouse>"] = "open",
+              ["<cr>"] = "open",
+              ["C"] = "close_node",
+              ["z"] = "close_all_nodes",
+              ["R"] = "refresh",
+              ["a"] = "add",
+              ["d"] = "delete",
+              ["r"] = "rename",
+              ["y"] = "copy_to_clipboard",
+              ["x"] = "cut_to_clipboard",
+              ["p"] = "paste_from_clipboard",
+              ["c"] = "copy",
+              ["m"] = "move",
+              ["q"] = "close_window",
+              ["?"] = "show_help",
+            },
+          },
+          filesystem = {
+            filtered_items = { visible = false, hide_dotfiles = true, hide_gitignored = true },
+            follow_current_file = { enabled = true },
+            hijack_netrw_behavior = "open_default",
+          },
+        })
+        vim.keymap.set("n", "<leader>n", "<cmd>Neotree toggle<CR>", { desc = "Explorador de ficheiros" })
+
         -- Telescope.
         local telescope = require("telescope")
         telescope.setup({
@@ -115,6 +191,37 @@ in
             callback = function() pcall(vim.treesitter.start) end,
           })
         end
+
+        -- Autocompletar (IntelliSense estilo VS Code).
+        local cmp = require("cmp")
+        local luasnip = require("luasnip")
+
+        cmp.setup({
+          snippet = {
+            expand = function(args) luasnip.lsp_expand(args.body) end,
+          },
+          mapping = cmp.mapping.preset.insert({
+            ["<C-Space>"] = cmp.mapping.complete(),
+            ["<CR>"] = cmp.mapping.confirm({ select = true }),
+            ["<Tab>"] = cmp.mapping(function(fallback)
+              if cmp.visible() then cmp.select_next_item()
+              elseif luasnip.expand_or_jumpable() then luasnip.expand_or_jump()
+              else fallback() end
+            end, { "i", "s" }),
+            ["<S-Tab>"] = cmp.mapping(function(fallback)
+              if cmp.visible() then cmp.select_prev_item()
+              elseif luasnip.jumpable(-1) then luasnip.jump(-1)
+              else fallback() end
+            end, { "i", "s" }),
+          }),
+          sources = cmp.config.sources({
+            { name = "nvim_lsp" },
+            { name = "luasnip" },
+          }, {
+            { name = "buffer" },
+            { name = "path" },
+          }),
+        })
 
         -- LSP: buffer-local maps once a server attaches.
         vim.api.nvim_create_autocmd("LspAttach", {
@@ -148,7 +255,42 @@ in
           cmd = { "lua-language-server" },
           filetypes = { "lua" },
         })
-        vim.lsp.enable("lua_ls");
+        vim.lsp.enable("lua_ls")
+        vim.lsp.config("pyright", {
+          cmd = { "pyright-langserver", "--stdio" },
+          filetypes = { "python" },
+        })
+        vim.lsp.enable("pyright")
+        vim.lsp.config("ruff", {
+          cmd = { "ruff", "server" },
+          filetypes = { "python" },
+        })
+        vim.lsp.enable("ruff")
+        vim.lsp.config("rust_analyzer", {
+          cmd = { "rust-analyzer" },
+          filetypes = { "rust" },
+        })
+        vim.lsp.enable("rust_analyzer")
+        vim.lsp.config("ts_ls", {
+          cmd = { "typescript-language-server", "--stdio" },
+          filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact" },
+        })
+        vim.lsp.enable("ts_ls")
+        vim.lsp.config("bashls", {
+          cmd = { "bash-language-server", "start" },
+          filetypes = { "sh", "bash" },
+        })
+        vim.lsp.enable("bashls")
+        vim.lsp.config("yamlls", {
+          cmd = { "yaml-language-server", "--stdio" },
+          filetypes = { "yaml" },
+        })
+        vim.lsp.enable("yamlls")
+        vim.lsp.config("jsonls", {
+          cmd = { "json-language-server", "--stdio" },
+          filetypes = { "json", "jsonc" },
+        })
+        vim.lsp.enable("jsonls")
 
         -- Diagnostics look.
         vim.diagnostic.config({ virtual_text = true, underline = true });
