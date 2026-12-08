@@ -544,10 +544,8 @@ def render_home() -> None:
         enabled = set(setting_enables(config, "systemSettings")) | set(
             setting_enables(config, "userSettings")
         )
-        profiles = sorted(
-            p.relative_to(root).as_posix()
-            for p in (host / "hardware").glob("*.nix")
-        ) if (host / "hardware").is_dir() else []
+        profile = host / "hardware.nix"
+        profiles = [profile.relative_to(root).as_posix()] if profile.is_file() else []
         lines.append(
             f"| `{host.name}` | {len(files)} | {len(enabled)} | "
             f"{', '.join(f'`{p}`' for p in profiles) or 'none'} |"
@@ -609,7 +607,7 @@ def render_hardware() -> None:
     lines = [
         "# Hardware",
         "",
-        "_Generated from `modules/system/hardware/` and `hosts/*/hardware/`. "
+        "_Generated from `modules/system/hardware/` and `hosts/*/hardware.nix`. "
         "Do not edit manually._",
         "",
         "## Host profiles",
@@ -619,15 +617,18 @@ def render_hardware() -> None:
     ]
     hosts_dir = root / "hosts"
     for host in sorted(p for p in hosts_dir.iterdir() if p.is_dir()) if hosts_dir.is_dir() else []:
-        hw_dir = host / "hardware"
-        for profile in sorted(hw_dir.glob("*.nix")) if hw_dir.is_dir() else []:
-            src = read(profile.relative_to(root).as_posix())
-            cpu = re.search(r'\bcpuVendor\s*=\s*"([^"]+)"', src)
-            gpu = re.search(r'\bgpuVendor\s*=\s*"([^"]+)"', src)
-            lines.append(
-                f"| `{host.name}` | `{profile.name}` | "
-                f"{cpu.group(1) if cpu else 'none'} | {gpu.group(1) if gpu else 'none'} |"
-            )
+        profile = host / "hardware.nix"
+        if not profile.is_file():
+            continue
+        src = read(profile.relative_to(root).as_posix())
+        cpu = re.search(r'\bcpuVendor\s*=\s*"([^"]+)"', src)
+        gpu = re.search(r'\bgpuVendor\s*=\s*"([^"]+)"', src)
+        if not cpu and not gpu:
+            continue
+        lines.append(
+            f"| `{host.name}` | `{profile.name}` | "
+            f"{cpu.group(1) if cpu else 'none'} | {gpu.group(1) if gpu else 'none'} |"
+        )
 
     lines.extend(["", "## Modules", ""])
     for path in nix_files(root / "modules/system/hardware"):

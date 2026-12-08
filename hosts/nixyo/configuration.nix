@@ -3,12 +3,10 @@
 
 {
   imports = [
-    # Generated hardware bits (no disk layout) and the declarative disk layout.
+    # Hardware detection + vendor knobs, and the declarative disk layout.
     ./hardware.nix
     ./disko.nix
   ];
-
-  hardware.pc = import ./hardware/nixyo.nix;
 
   fileSystems."/home".neededForBoot = true;
 

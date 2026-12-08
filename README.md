@@ -29,7 +29,7 @@ The fresh install is manual and **DESTRUCTIVE**. Follow the [wiki Install page](
 | Path | Purpose |
 |---|---|
 | `flake.nix` | Entry point; auto-detects every directory under `hosts/` |
-| `hosts/<host>/` | One machine per directory: `configuration.nix`, `hardware-configuration.nix`, optional `hardware/<host>.nix` |
+| `hosts/<host>/` | One machine per directory: `configuration.nix`, `hardware.nix` (detection + vendor knobs), `disko.nix` |
 | `modules/system/` | System modules under `systemSettings.*` (mostly `<name>.enable`) |
 | `modules/user/` | Home Manager modules under `userSettings.*` (mostly `programs.<name>.enable`) |
 | `config/` | Static config symlinked into `~/.config` (e.g. `hypr/`) |
