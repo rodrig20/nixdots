@@ -60,6 +60,18 @@ in
       };
     };
 
+    # hyprland.lua is HM-generated as a store symlink; replace it with a writable copy
+    # at activation so GUI tools can edit it at runtime. Rebuild/activation restores
+    # the declarative HM-generated version.
+    home.activation.resetHyprlandLua = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      target="$HOME/.config/hypr/hyprland.lua"
+      if [ -e "$target" ] || [ -L "$target" ]; then
+        $DRY_RUN_CMD cp --dereference --no-preserve=mode,ownership "$target" "$target.hm-tmp"
+        $DRY_RUN_CMD chmod 644 "$target.hm-tmp"
+        $DRY_RUN_CMD mv -f "$target.hm-tmp" "$target"
+      fi
+    '';
+
     # xhost for the session autostart grant (root GUI apps on XWayland).
     home.packages = [ pkgs.xhost ];
   };
