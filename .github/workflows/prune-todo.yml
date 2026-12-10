@@ -1,0 +1,47 @@
+# Removes completed items from TODO.md once a month.
+# Convention: finish an item by marking it [x]; this job drops those lines.
+# Only TODO.md is touched, so no build or cache workflow needs to re-run.
+name: Prune TODO
+
+on:
+  schedule:
+    - cron: "17 4 1 * *" # first day of every month, 04:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: prune-todo
+  cancel-in-progress: false
+
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Remove completed items
+        run: |
+          if [ ! -f TODO.md ]; then
+            echo "TODO.md not found, nothing to do."
+            exit 0
+          fi
+          # Drop checkbox lines marked done: "- [x] ..." / "- [X] ..."
+          sed -i -E '/^[[:space:]]*[-*][[:space:]]+\[[xX]\][[:space:]]/d' TODO.md
+
+      - name: Commit and push
+        run: |
+          if git diff --quiet -- TODO.md; then
+            echo "No completed items to remove."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add TODO.md
+          git commit -m "chore: prune completed TODO items (auto)"
+          git fetch origin main:refs/remotes/origin/main
+          git rebase origin/main
+          git push origin HEAD:main

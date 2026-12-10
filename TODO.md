@@ -1,0 +1,8 @@
+# TODO
+
+> Convention: finish an item by marking it `[x]`. A monthly GitHub Actions
+> workflow (`.github/workflows/prune-todo.yml`) removes completed lines.
+
+- [ ] Add the correct functions to the function keys
+- [ ] Create a way to boot a VM with the nixdots for testing
+- [ ] Add hyprmoncfg
