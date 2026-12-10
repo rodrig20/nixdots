@@ -6,3 +6,4 @@
 - [ ] Add the correct functions to the function keys
 - [ ] Create a way to boot a VM with the nixdots for testing
 - [ ] Add hyprmoncfg
+- [ ] Improve hyprland keybinds
