@@ -13,12 +13,23 @@ in
 {
   options.systemSettings.btrfs.enable = lib.mkEnableOption "btrfs mount options";
 
-  config = lib.mkIf (cfg.enable && !config.systemSettings.disko.enable) {
-    fileSystems = lib.genAttrs btrfsMounts (_: {
-      options = lib.mkAfter [
-        "compress=zstd:3"
-        "noatime"
-      ];
-    });
-  };
+  config = lib.mkMerge [
+    # Monthly scrub of all mounted btrfs filesystems, independent of where the
+    # mount options come from (disko or a generated hardware config).
+    (lib.mkIf cfg.enable {
+      services.btrfs.autoScrub = {
+        enable = true;
+        interval = "monthly";
+      };
+    })
+
+    (lib.mkIf (cfg.enable && !config.systemSettings.disko.enable) {
+      fileSystems = lib.genAttrs btrfsMounts (_: {
+        options = lib.mkAfter [
+          "compress=zstd:3"
+          "noatime"
+        ];
+      });
+    })
+  ];
 }

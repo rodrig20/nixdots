@@ -79,6 +79,7 @@ in
     systemd.sleep.settings.Sleep.HibernateDelaySec = "30min";
 
     services.fstrim.enable = true;
+    services.smartd.enable = true;
     zramSwap = {
       enable = true;
       memoryPercent = 40;
