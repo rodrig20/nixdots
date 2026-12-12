@@ -44,7 +44,7 @@
     };
 
     gaze = {
-      url = "github:GunduLabs/gaze/v0.6.1";
+      url = "github:GunduLabs/gaze/v0.6.2";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
