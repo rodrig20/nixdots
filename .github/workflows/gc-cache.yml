@@ -38,6 +38,31 @@ jobs:
 
       - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
 
+      # Trust our own signing key so Nix accepts signed NARs served by the
+      # self-substituter proxy (same pattern as auto-update/pr-check).
+      - name: Setup signing key
+        env:
+          NIX_SIGNING_KEY: ${{ secrets.NIX_SIGNING_KEY }}
+        run: |
+          if [ -n "$NIX_SIGNING_KEY" ]; then
+            printf '%s\n' "$NIX_SIGNING_KEY" > "$RUNNER_TEMP/signing-key"
+            nix key convert-secret-to-public < "$RUNNER_TEMP/signing-key" \
+              > "$RUNNER_TEMP/signing-key.pub"
+            echo "NIXCACHE_SIGNING_KEY_FILE=$RUNNER_TEMP/signing-key" >> "$GITHUB_ENV"
+            echo ">>> Signing key configured"
+          fi
+
+      # Reuse previously published cache entries so building the current closure
+      # doesn't rebuild paths that are already cached (GC only needs the live set).
+      - name: Start cache proxy
+        env:
+          NIXCACHE_REPO: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          source lib/cache-builder.sh
+          start_self_substituter
+          echo "SELF_PROXY_PID=${SELF_PROXY_PID:-}" >> "$GITHUB_ENV"
+
       # Auth happens inside the pipeline via GITHUB_TOKEN (curl + OCI token
       # exchange), so no docker login is needed here.
       - name: Run garbage collection
@@ -151,3 +176,8 @@ jobs:
             echo ">>> GC complete, index updated"
             rm -f "$CONFIG_FILE"
           fi
+
+      # No-op if the proxy never started; keeps the runner tidy on failure too.
+      - name: Stop cache proxy
+        if: always()
+        run: source lib/cache-builder.sh && stop_self_substituter
