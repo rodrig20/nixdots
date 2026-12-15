@@ -75,7 +75,7 @@ hl.config({
     },
 
     binds = {
-        scroll_event_delay = 0,
+        scroll_event_delay = 200,
         hide_special_on_workspace_change = true
     },
 

@@ -137,6 +137,27 @@ hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true, descr
 hl.bind(mainMod .. " + SHIFT + mouse:272", hl.dsp.window.resize(),   { mouse = true, description = "Resize window with mouse" })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true, description = "Resize window with mouse" })
 
+-- Mouse wheel (external mouse alternative to trackpad workspace gestures)
+local function scroll_workspace(delta, move_window)
+    return function()
+        local ws = hl.get_active_workspace()
+        if not ws or ws.special then return end
+        if delta < 0 and ws.id <= 1 then return end
+
+        local target = delta > 0 and "e+1" or "e-1"
+        if move_window then
+            hl.dispatch(hl.dsp.window.move({ workspace = target }))
+        else
+            hl.dispatch(hl.dsp.focus({ workspace = target }))
+        end
+    end
+end
+
+hl.bind(mainMod .. " + mouse_down", scroll_workspace(1, false), { mouse = true, description = "Switch to next workspace (scroll)" })
+hl.bind(mainMod .. " + mouse_up",   scroll_workspace(-1, false), { mouse = true, description = "Switch to previous workspace (scroll)" })
+hl.bind(mainMod .. " + SHIFT + mouse_down", scroll_workspace(1, true), { mouse = true, description = "Move window to next workspace (scroll)" })
+hl.bind(mainMod .. " + SHIFT + mouse_up",   scroll_workspace(-1, true), { mouse = true, description = "Move window to previous workspace (scroll)" })
+
 -- Workspace Layout Strategy
 function set_layout(new_layout)
     return function ()
