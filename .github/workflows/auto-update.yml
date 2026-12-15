@@ -54,6 +54,9 @@ jobs:
           start_self_substituter
           echo "SELF_PROXY_PID=${SELF_PROXY_PID:-}" >> "$GITHUB_ENV"
 
+      - name: Snapshot lock before update
+        run: cp flake.lock "$RUNNER_TEMP/flake.lock.before"
+
       - name: Update inputs
         run: nix flake update --accept-flake-config
 
@@ -83,6 +86,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           bumped=false
+          bump_lines=""
 
           # Unique github:owner/repo/vX.Y.Z[-N] URLs found in flake.nix.
           # The optional -N suffix (e.g. a build ID) is part of the tag and
@@ -112,6 +116,7 @@ jobs:
               # tag and to avoid leaving the old -N suffix on the new version.
               sed -i "s|github:$repo/$current_tag|github:$repo/$latest_tag|g" flake.nix
               bumped=true
+              bump_lines="${bump_lines}| \`$repo\` | \`$current_tag\` | \`$latest_tag\` |"$'\n'
             fi
           done <<< "$urls"
 
@@ -121,6 +126,13 @@ jobs:
           fi
 
           echo "bumped=$bumped" >> "$GITHUB_OUTPUT"
+          {
+            echo "bump_report<<__BUMP_REPORT__"
+            if [ -n "$bump_lines" ]; then
+              printf '%s' "$bump_lines"
+            fi
+            echo "__BUMP_REPORT__"
+          } >> "$GITHUB_OUTPUT"
 
       # Second build: validates the version bumps.
       # Failure stops the job: no scan, no commit (bumped flake.nix is discarded).
@@ -160,6 +172,74 @@ jobs:
           git rebase origin/main
           git push origin HEAD:main
           echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Summarize changes
+        id: summary
+        if: always()
+        env:
+          BUMP_REPORT: ${{ steps.bump.outputs.bump_report }}
+        run: |
+          before="$RUNNER_TEMP/flake.lock.before"
+          after="flake.lock"
+          {
+            echo "## Flake input changes"
+            echo ""
+            if [ ! -f "$before" ]; then
+              echo "_No before/after lock snapshot available._"
+            else
+              rows=$(jq -rn --slurpfile b "$before" --slurpfile a "$after" '
+                def entries($x):
+                  $x[0].nodes
+                  | to_entries[]
+                  | select(.key != "root")
+                  | select(.value.locked != null)
+                  | {
+                      key: .key,
+                      name: (
+                        (.value.locked.owner // "") as $o
+                        | (.value.locked.repo // "") as $r
+                        | if $o != "" and $r != "" then ($o + "/" + $r)
+                          else (.value.original.repo // .value.original.url // .key) end
+                      ),
+                      ver: (.value.locked.rev // .value.locked.narHash // "")
+                    };
+                (entries($b) | map({(.key): .}) | add // {}) as $B
+                | (entries($a) | map({(.key): .}) | add // {}) as $A
+                | (
+                    ($A | keys_unsorted[]) as $k
+                    | ($B[$k] // null) as $bv
+                    | ($A[$k]) as $av
+                    | if $bv == null then
+                        "| `\($k)` | \($av.name) | _(new)_ | `\($av.ver[0:12])` |"
+                      elif $bv.ver != $av.ver then
+                        "| `\($k)` | \($av.name) | `\($bv.ver[0:12])` | `\($av.ver[0:12])` |"
+                      else empty end
+                  ),
+                  (
+                    ($B | keys_unsorted[]) as $k
+                    | if ($A[$k] == null) then
+                        "| `\($k)` | \($B[$k].name) | `\($B[$k].ver[0:12])` | _(removed)_ |"
+                      else empty end
+                  )
+              ' 2>/dev/null || true)
+              if [ -n "$rows" ]; then
+                echo "| Input | Source | Before | After |"
+                echo "| --- | --- | --- | --- |"
+                printf '%s\n' "$rows"
+              else
+                echo "_No flake.lock input changes._"
+              fi
+            fi
+
+            if [ -n "${BUMP_REPORT:-}" ]; then
+              echo ""
+              echo "### Version tag bumps (flake.nix)"
+              echo ""
+              echo "| Repo | Before | After |"
+              echo "| --- | --- | --- |"
+              printf '%s\n' "$BUMP_REPORT"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY" || true
 
       # The proxy only exists to serve the builds above; shut it down even when
       # an earlier step failed (no-op if it never started).
