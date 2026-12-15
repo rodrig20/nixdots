@@ -127,117 +127,81 @@ echo '<hash>' | nix run github:ryantm/agenix -- -e secrets/<host>-<user>-passwor
 
 ## Fresh install
 
-Installation is manual and **DESTRUCTIVE**. Secure Boot keys are always generated fresh, so the firmware must be in Setup Mode at install time. The only interaction after the install is enabling Secure Boot in firmware and enrolling the TPM2 token after the first login.
+Installation is **DESTRUCTIVE**. The supported path is `scripts/install-host.sh` (`nix run .#install`), which partitions the target disk with disko, stages the agenix key, copies the repo, installs NixOS and verifies password hashes before reboot.
 
 ### 0. Prepare
 
 1. Back up the target disk.
-2. Prepare two USB sticks (simplest option):
-   - **USB A**: the NixOS ISO written with `dd` to the **whole device**;
-   - **USB B**: this repo (`nixdots/`), `id_ed25519_agenix` (private key) and a file containing the LUKS passphrase used by disko.
-
-   A single stick with a data partition after the ISO works too, but two sticks are simpler.
-3. BIOS -> Secure Boot -> **Clear keys / Setup Mode**, Secure Boot disabled, and no existing keys in `/var/lib/sbctl` of the installer environment.
-4. Note the target disk's `/dev/disk/by-id/...` path.
+2. Prepare a NixOS installer USB and a second USB (or data partition) with this repo (`nixdots/`), `id_ed25519_agenix`, and, if the host uses LUKS, a file with the LUKS passphrase.
+3. If the host uses Secure Boot, boot the installer in UEFI **Setup Mode** (keys cleared). The installer must not already contain `/var/lib/sbctl/keys`.
+4. Note the target disk (`/dev/disk/by-id/...`).
 
 ### 1. In the installer
 
-Boot the ISO from USB A in Setup Mode, then:
+Boot the NixOS ISO, mount the data stick, then run the installer:
 
 ```bash
-# Mount the data stick
 lsblk -f
 sudo mkdir -p /run/media/keys
 sudo mount /dev/disk/by-label/<LABEL_USB_B> /run/media/keys
 
-REPO=/run/media/keys/nixdots
-AGENIX_KEY=/run/media/keys/id_ed25519_agenix
-LUKS_KEY=/run/media/keys/luks.key
-M=/mnt
-
-# Identify the target disk. Never assume /dev/nvme0n1
-lsblk -d -o NAME,SIZE,MODEL,SERIAL
-ls -l /dev/disk/by-id/
-DISK=/dev/disk/by-id/<id-do-nvme>
-RAM_GB=$(awk '/MemTotal/ {val=$2/1024/1024; print int(val) + (val > int(val))}' /proc/meminfo)
-
-# 1. Generate and enroll fresh Secure Boot keys while in Setup Mode.
-#    sbctl verify will still report unsigned ISO modules here; expected.
-sudo sbctl create-keys
-sudo sbctl enroll-keys --microsoft
-
-# 2. DESTRUCTIVE: wipe the disk and create GPT/swap/btrfs/LUKS/subvolumes.
-#    Swap = min(RAM, 32 GiB); override with --argstr swapSize 8G.
-sudo nix --experimental-features "nix-command flakes" run \
-  github:nix-community/disko/latest -- \
-  --mode disko \
-  --argstr device "$DISK" --argstr ramGb "$RAM_GB" \
-  --argstr luks true --argstr tpm2 true \
-  --argstr passwordFile "$LUKS_KEY" \
-  "$REPO/hosts/<host>/disko.nix"
-
-# 3. Refuse to build if /home will not be mounted in the initrd. Without this,
-#    agenix cannot read the key during activation and both accounts end up locked.
-grep -q 'fileSystems."/home".neededForBoot = true;' \
-  "$REPO/hosts/<host>/configuration.nix" || {
-    echo "ERROR: missing neededForBoot on /home" >&2
-    exit 1
-  }
-
-# 4. Stage the agenix key in the target BEFORE installing. This is what lets
-#    activation decrypt the password secrets inside the chroot.
-sudo install -d -m 0700 -o 1000 -g 100 "$M/home/<user>/.ssh"
-sudo install -m 0600 -o 1000 -g 100 \
-  "$AGENIX_KEY" "$M/home/<user>/.ssh/id_ed25519_agenix"
-
-# 5. Keep a local checkout for future rebuilds (also before installing).
-sudo install -d -m 0755 -o 1000 -g 100 "$M/home/<user>/nixdots"
-sudo cp -a "$REPO"/. "$M/home/<user>/nixdots/"
-sudo chown -R 1000:100 "$M/home/<user>/nixdots"
-
-# 6. Lanzaboote reads signing keys from /var/lib/sbctl inside the chroot;
-#    keep the same copy under /persistent for later rebuilds.
-sudo install -d -m 0755 "$M/var/lib/sbctl" "$M/persistent/var/lib/sbctl"
-sudo cp -a /var/lib/sbctl/. "$M/var/lib/sbctl/"
-sudo cp -a /var/lib/sbctl/. "$M/persistent/var/lib/sbctl/"
-
-# 7. Install. Passwords come from agenix; no root password is requested.
-sudo nixos-install --flake "$REPO#<host>" --no-root-password
-
-# 8. Verify BEFORE rebooting: expect "$6 106" for both users, never "! 1".
-awk -F: '$1 ~ /^(<user>|root)$/ {print $1, substr($2,1,3), length($2)}' \
-  "$M/etc/shadow"
+sudo nix --extra-experimental-features "nix-command flakes" run \
+  path:/run/media/keys/nixdots#install -- \
+  --host <host> \
+  --disk /dev/disk/by-id/<id-do-nvme> \
+  --ssh-key /run/media/keys/id_ed25519_agenix \
+  --luks /run/media/keys/luks.key
 ```
 
-If step 8 shows `! 1`, stop: the agenix key was not readable during activation. Re-check step 4 and run `nixos-install` again. Do not reboot with locked accounts.
+Notes:
+- `--luks` is only needed when the host has `systemSettings.disko.luks.enable = true`; omit it to be prompted.
+- `--disk` can be omitted to pick a disk interactively.
+- The script refuses to continue when `/home` is not marked `neededForBoot` (agenix needs the key during activation).
+- For Secure Boot hosts it runs `sbctl create-keys` and `sbctl enroll-keys --microsoft` before `nixos-install`.
 
-The resulting fileSystems/swapDevices use GPT partlabels, so the installed system never depends on the disk path given to disko.
 
 ### 2. First boot
 
-1. Reboot (removing the USB sticks is fine) and set BIOS -> Secure Boot = **Enabled** before or during this reboot.
-2. There is no TPM2 token yet, so LUKS asks for the passphrase once. Log in as `<user>` with the password from the secret; `root` also comes from agenix.
-3. Verify:
-
-```bash
-ls -l /run/agenix/<host>-*-password
-sudo cryptsetup status cryptroot
-sudo sbctl verify
-sudo awk -F: '$1 ~ /^(<user>|root)$/ {print $1, substr($2,1,3), length($2)}' /etc/shadow
-```
-
-4. Now that Secure Boot is enabled and PCR 7 is final, enroll TPM2 (no `--wipe-slot` is needed because no token exists yet):
+1. Reboot. If the host uses Secure Boot, enable it in firmware.
+2. Log in with the password from the agenix secret. If TPM2 is enabled, LUKS will ask for the passphrase once.
+3. After Secure Boot is active, enroll TPM2:
 
 ```bash
 sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel/root
-sudo systemd-cryptenroll /dev/disk/by-partlabel/root | grep tpm2
 ```
 
-From then on LUKS unlocks automatically. If firmware or Secure Boot keys change later, re-seal as shown in [LUKS and TPM2](#luks-and-tpm2).
+On the first boot, the disko `root` subvolume moves to `old_roots/` and a fresh one is created (kept for 30 days). This is expected.
 
-On the first boot, the subvolume created by disko moves to `old_roots/` and a fresh `root` is created. That is expected. `old_roots` is kept for 30 days as a manual rollback point: rename a snapshot back to `root` to recover it. NixOS generations remain in `/nix`.
+## Testing a host in a VM
 
-`nix eval --json` on `environment.persistence.<path>.directories` currently trips [impermanence#305](https://github.com/nix-community/impermanence/issues/305). Use `nix eval --apply 'ds: map (d: d.directory) ds'` instead. Evaluation and builds are unaffected.
+`scripts/create-vm.sh` creates a libvirt/QEMU VM that mirrors the selected host (UEFI/BIOS, Secure Boot in Setup Mode, TPM2/swtpm when enabled) without changing `hosts/`.
+
+```bash
+./scripts/create-vm.sh --host <host> \
+  --iso /path/to/nixos-installer.iso \
+  --share /path/to/nixdots:nixdots \
+  --share /path/to/id_ed25519_agenix:agenix-key
+```
+
+Notes:
+- `--iso` is required. The VM disk is `/var/lib/libvirt/images/<name>.qcow2` (40 GiB by default; `--disk-size <GiB>`). RAM/vCPUs default to half the host, capped at 8192 MiB/4 vCPUs (`--ram`, `--vcpus`).
+- Each `--share <path>[:tag]` is copied into a writable ext4 disk labelled `<HOST>-SHARES` (e.g. `NIXYO-SHARES`). Edits stay in that disk, not on the host. The disk is reused if it already exists; delete `~/.cache/nixdots/<name>-shares.img` to repopulate it.
+- The installer ISO stays attached as a persistent CD-ROM and boots first. Pick the installed disk from the boot menu (Esc). Eject with `virsh -c qemu:///system change-media <name> sda --eject --config`.
+
+In the NixOS installer, mount the share disk and run the installer with `--vm` (adds virtio drivers/a generic kernel in a throwaway copy; keeps the host's Secure Boot/LUKS/TPM2 settings):
+
+```bash
+mkdir -p /tmp/nixyo-SHARES
+mount /dev/disk/by-label/NIXYO-SHARES /tmp/nixyo-SHARES
+
+nix --extra-experimental-features "nix-command flakes" run \
+  path:/tmp/nixyo-SHARES/nixdots#install -- \
+  --host nixyo --disk /dev/vda --vm
+```
+
+- Use `path:` to avoid Nix's “not owned by current user” error for copied Git checkouts.
+- With Secure Boot, do not reboot between `sbctl enroll-keys` and the end of `nixos-install`. After the first boot in User Mode, enroll TPM2 (see [LUKS and TPM2](#luks-and-tpm2)).
+- To start over: `virsh -c qemu:///system undefine --nvram <name>` and remove `/var/lib/libvirt/images/<name>.qcow2`.
 
 ## Deploy
 

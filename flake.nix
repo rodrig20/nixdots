@@ -103,6 +103,7 @@
     { self, nixpkgs, ... }@inputs:
     let
       system = "x86_64-linux";
+      pkgs = nixpkgs.legacyPackages.${system};
 
       # Package overrides for flake inputs, so modules keep using
       # `inputs.<name>.packages.<system>` unchanged.
@@ -113,12 +114,48 @@
           if (builtins.readDir ./hosts).${name} == "directory" then name else null
         ) (builtins.attrNames (builtins.readDir ./hosts))
       );
+
+      installHost = pkgs.writeShellApplication {
+        name = "install-host";
+        runtimeInputs = with pkgs; [
+          coreutils
+          util-linux
+          gawk
+          gnugrep
+          gnused
+          git
+          nixos-install-tools
+          disko
+          sbctl
+          cryptsetup
+          jq
+        ];
+        text = ''
+          export NIXDOTS_FLAKE="''${NIXDOTS_FLAKE:-${self}}"
+          exec ${pkgs.bash}/bin/bash ${./scripts/install-host.sh} "$@"
+        '';
+      };
     in
     {
       templates = {
         base = {
           path = ./templates/base;
           description = "Base project dev shell for compilers/parsers and general development";
+        };
+      };
+
+      packages.${system}.install-host = installHost;
+
+      apps.${system} = {
+        install = {
+          type = "app";
+          program = "${installHost}/bin/install-host";
+          meta.description = "Destructive installer for a nixdots host (disko + secure boot + agenix + nixos-install)";
+        };
+        install-host = {
+          type = "app";
+          program = "${installHost}/bin/install-host";
+          meta.description = "Alias for install";
         };
       };
 

@@ -29,6 +29,8 @@ in
     ];
 
     # /dev/tpm* must exist before systemd-cryptsetup tries tpm2-device=auto.
+    # After Secure Boot is in User Mode, enroll TPM2 manually:
+    #   sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel/root
     boot.initrd.availableKernelModules = lib.mkIf cfg.luks.tpm2 [
       "tpm"
       "tpm_crb"
