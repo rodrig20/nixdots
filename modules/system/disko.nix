@@ -29,8 +29,11 @@ in
     ];
 
     # /dev/tpm* must exist before systemd-cryptsetup tries tpm2-device=auto.
-    # After Secure Boot is in User Mode, enroll TPM2 manually:
+    # After Secure Boot is in User Mode, enroll TPM2 manually (measured boot
+    # uses the pcrlock policy instead of PCR7):
     #   sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel/root
+    #   sudo systemd-cryptenroll --tpm2-device=auto \
+    #     --tpm2-pcrlock=/var/lib/systemd/pcrlock.json /dev/disk/by-partlabel/root
     boot.initrd.availableKernelModules = lib.mkIf cfg.luks.tpm2 [
       "tpm"
       "tpm_crb"

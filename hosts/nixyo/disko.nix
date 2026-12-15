@@ -15,13 +15,15 @@
 #   systemSettings.disko.luks.enable = true;
 #   systemSettings.disko.luks.tpm2 = true;   # only meaningful with LUKS
 # NixOS evaluation reads those options from `config`; the installer passes the
-# same values as --argstr luks / --argstr tpm2, plus --argstr passwordFile.
+# same values as --argstr luks / --argstr tpm2 (and measuredBoot when used),
+# plus --argstr passwordFile.
 { config ? null
 , device ? "/dev/disk/by-id/DISKO_DEVICE"
 , ramGb ? null
 , swapSize ? null
 , luks ? false
 , tpm2 ? false
+, measuredBoot ? false
 , passwordFile ? null
 , ...
 }:
@@ -34,6 +36,13 @@ let
   luksEnable = if fromHost then config.systemSettings.disko.luks.enable else asBool luks;
   tpm2Enable = luksEnable && (
     if fromHost then config.systemSettings.disko.luks.tpm2 else asBool tpm2
+  );
+  measuredBootEnable = tpm2Enable && (
+    if fromHost then
+      ((config.systemSettings.boot.secureboot.enable or false)
+        && (config.systemSettings.boot.secureboot.measuredBoot.enable or false))
+    else
+      asBool measuredBoot
   );
 
   ram = if ramGb == null then 0 else builtins.fromJSON ramGb;
@@ -80,8 +89,13 @@ let
         # null => disko asks interactively; install.sh always passes a file.
         passwordFile = passwordFile;
         # These options must match the systemd-cryptenroll call in install.sh.
+        # Measured boot locks the key to a pcrlock policy (not a fixed PCR7 value).
         settings = if tpm2Enable then {
-          crypttabExtraOpts = [ "tpm2-device=auto" "tpm2-pcrs=7" ];
+          crypttabExtraOpts =
+            if measuredBootEnable then
+              [ "tpm2-device=auto" "tpm2-pcrlock=/var/lib/systemd/pcrlock.json" ]
+            else
+              [ "tpm2-device=auto" "tpm2-pcrs=7" ];
         } else { };
         content = btrfsContent;
       }

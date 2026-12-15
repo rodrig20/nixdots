@@ -23,7 +23,10 @@
     boot = {
       enable = true;
       kernelPackages = pkgs.cachyosKernels.linuxPackages-cachyos-bore-lto-x86_64-v3;
-      secureboot.enable = true;
+      secureboot = {
+        enable = true;
+        measuredBoot.enable = true;
+      };
     };
     locale.enable = true;
     nix.enable = true;

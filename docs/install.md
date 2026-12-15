@@ -98,12 +98,25 @@ The manual install passes the LUKS passphrase to disko through `--argstr passwor
 
 With `systemSettings.disko.luks.tpm2`, crypttab gets `tpm2-device=auto,tpm2-pcrs=7`. PCR 7 tracks the Secure Boot state. Fresh keys are still in Setup Mode during the install, so the TPM2 token cannot be enrolled then. Leaving Setup Mode changes PCR 7 and would make the token unusable on the next boot. Enrollment waits until Secure Boot is enabled and the first login succeeds.
 
-Auto-unlock adds roughly 0.2 to 1 s to boot. Encryption itself costs a few percent I/O on CPUs with AES-NI, more without it. Without TPM2, boot waits for the passphrase prompt.
+Measured boot is opt-in via `systemSettings.boot.secureboot.measuredBoot.enable` (it requires Secure Boot and `luks.tpm2`). It uses `systemd-pcrlock`/Lanzaboote instead of a fixed PCR7 value, so crypttab gets `tpm2-device=auto,tpm2-pcrlock=/var/lib/systemd/pcrlock.json`. The default PCRs are `[ 0 4 7 ]`; override `measuredBoot.pcrs` if needed (PCRs 1–3 can be flaky on some hardware). Lanzaboote allows at most 4 boot generations with measured boot, so `configurationLimit` is forced to 4. On ephemeral-root hosts, `/var/lib/pcrlock.d` and `/var/lib/systemd/pcrlock.json` are added to persistence.
 
-If firmware or keys change later, re-seal manually:
+Check TPM support before enabling it:
 
 ```bash
+/run/current-system/systemd/lib/systemd/systemd-pcrlock is-supported
+```
+
+Auto-unlock adds roughly 0.2 to 1 s to boot. Encryption itself costs a few percent I/O on CPUs with AES-NI, more without it. Without TPM2, boot waits for the passphrase prompt.
+
+If firmware or keys change later, re-seal manually (measured boot uses the pcrlock policy; plain TPM2 uses PCR7). Keep the passphrase as recovery, and add `--tpm2-with-pin=true` on attended machines:
+
+```bash
+# Plain TPM2 / PCR7
 sudo systemd-cryptenroll --wipe-slot=tpm2 --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel/root
+
+# Measured boot / pcrlock
+sudo systemd-cryptenroll --wipe-slot=tpm2 --tpm2-device=auto \
+  --tpm2-pcrlock=/var/lib/systemd/pcrlock.json /dev/disk/by-partlabel/root
 ```
 
 ### Password secrets (agenix)
@@ -164,10 +177,15 @@ Notes:
 
 1. Reboot. If the host uses Secure Boot, enable it in firmware.
 2. Log in with the password from the agenix secret. If TPM2 is enabled, LUKS will ask for the passphrase once.
-3. After Secure Boot is active, enroll TPM2:
+3. After Secure Boot is active, enroll TPM2 (use the pcrlock command when measured boot is enabled):
 
 ```bash
+# Plain TPM2 / PCR7
 sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel/root
+
+# Measured boot / pcrlock
+sudo systemd-cryptenroll --tpm2-device=auto \
+  --tpm2-pcrlock=/var/lib/systemd/pcrlock.json /dev/disk/by-partlabel/root
 ```
 
 On the first boot, the disko `root` subvolume moves to `old_roots/` and a fresh one is created (kept for 30 days). This is expected.

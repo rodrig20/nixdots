@@ -199,6 +199,7 @@ info "Evaluating host settings for $HOST"
 LUKS=$(nix_eval --json "${FLAKE}#nixosConfigurations.${HOST}.config.systemSettings.disko.luks.enable")
 TPM2=$(nix_eval --json "${FLAKE}#nixosConfigurations.${HOST}.config.systemSettings.disko.luks.tpm2")
 SECUREBOOT=$(nix_eval --json "${FLAKE}#nixosConfigurations.${HOST}.config.systemSettings.boot.secureboot.enable")
+MEASURED_BOOT=$(nix_eval --json "${FLAKE}#nixosConfigurations.${HOST}.config.systemSettings.boot.secureboot.measuredBoot.enable")
 USERNAME=$(nix_eval --raw "${FLAKE}#nixosConfigurations.${HOST}.config.systemSettings.users.name")
 IDENTITY=$(nix_eval --raw "${FLAKE}#nixosConfigurations.${HOST}.config.systemSettings.agenix.identityPath")
 if [[ "$SECUREBOOT" == "true" ]]; then
@@ -212,10 +213,17 @@ fi
 [[ "$LUKS" == "true" || "$LUKS" == "false" ]] || die "could not evaluate LUKS setting"
 [[ "$TPM2" == "true" || "$TPM2" == "false" ]] || die "could not evaluate TPM2 setting"
 [[ "$SECUREBOOT" == "true" || "$SECUREBOOT" == "false" ]] || die "could not evaluate secureboot setting"
+[[ "$MEASURED_BOOT" == "true" || "$MEASURED_BOOT" == "false" ]] || die "could not evaluate measured boot setting"
 [[ -n "$USERNAME" ]] || die "could not evaluate systemSettings.users.name"
 
 if [[ "$TPM2" == "true" && "$LUKS" != "true" ]]; then
   die "host has TPM2 enabled but LUKS disabled"
+fi
+if [[ "$MEASURED_BOOT" == "true" && "$SECUREBOOT" != "true" ]]; then
+  die "host has measured boot enabled but Secure Boot disabled"
+fi
+if [[ "$MEASURED_BOOT" == "true" && "$TPM2" != "true" ]]; then
+  die "host has measured boot enabled but TPM2/LUKS auto-unlock disabled"
 fi
 
 # Safety checks
@@ -257,6 +265,7 @@ if [[ "$CONFIRM" != "1" ]]; then
   echo "  luks:       $LUKS" >&2
   echo "  tpm2:       $TPM2" >&2
   echo "  secureboot: $SECUREBOOT" >&2
+  echo "  measured:   $MEASURED_BOOT" >&2
   echo "  ssh key:    $SSH_KEY" >&2
   echo "  identity:   $IDENTITY" >&2
   echo "  pki bundle: $PKI_BUNDLE" >&2
@@ -281,6 +290,7 @@ DISKO_ARGS=(
   --argstr ramGb "$RAM_GB"
   --argstr luks "$LUKS"
   --argstr tpm2 "$TPM2"
+  --argstr measuredBoot "$MEASURED_BOOT"
 )
 if [[ "$LUKS" == "true" ]]; then
   DISKO_ARGS+=(--argstr passwordFile "$LUKS_FILE")
@@ -336,5 +346,9 @@ if [[ "$SECUREBOOT" == "true" ]]; then
 fi
 echo "  3. Log in with the password stored in the agenix secret." >&2
 if [[ "$TPM2" == "true" ]]; then
-  echo "  4. After Secure Boot is active, enroll TPM2: sudo systemd-cryptenroll --wipe-slot=tpm2 --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel/root" >&2
+  if [[ "$MEASURED_BOOT" == "true" ]]; then
+    echo "  4. After Secure Boot is active, enroll measured boot (keep the recovery passphrase; add --tpm2-with-pin=true on attended machines): sudo systemd-cryptenroll --wipe-slot=tpm2 --tpm2-device=auto --tpm2-pcrlock=/var/lib/systemd/pcrlock.json /dev/disk/by-partlabel/root" >&2
+  else
+    echo "  4. After Secure Boot is active, enroll TPM2: sudo systemd-cryptenroll --wipe-slot=tpm2 --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel/root" >&2
+  fi
 fi
