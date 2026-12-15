@@ -1,5 +1,5 @@
 # PR validation only: build every host with the lock committed in the PR.
-# No flake update, bump, vulnix scan or writes. No push trigger, so direct
+# No flake update, bump, or writes. No push trigger, so direct
 # pushes to main are not evaluated twice.
 name: Validate PR
 
