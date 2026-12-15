@@ -24,6 +24,9 @@ NIXCACHE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 : "${NIXCACHE_UPSTREAM_CACHES:=https://cache.nixos.org}"
 : "${NIXCACHE_IMAGE:=${NIXCACHE_REGISTRY}/${NIXCACHE_REPO}/nix-cache}"
 
+# Filled by find_locally_built_paths; used by the pipeline summary.
+: "${CLOSURE_PATH_COUNT:=0}"
+
 CACHE_DIR="${NIXCACHE_WORK_DIR}/cache"
 
 info() { echo ">>> $*" >&2; }

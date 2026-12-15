@@ -2,6 +2,7 @@
 
 full_pipeline() {
     local flake_dir="${NIXCACHE_CONFIG_DIR}"
+    local CLOSURE_PATH_COUNT=0
 
     info "Starting OCI cache pipeline"
     info "Config: $flake_dir | Image: $NIXCACHE_IMAGE"
@@ -42,9 +43,11 @@ full_pipeline() {
     info "Inspecting closure signatures to find locally-built paths"
     local upload_list
     upload_list=$(find_locally_built_paths "${paths_array[@]}")
+    CLOSURE_PATH_COUNT=$(cat "${NIXCACHE_WORK_DIR}/closure-path-count" 2>/dev/null || echo 0)
+    [[ "$CLOSURE_PATH_COUNT" =~ ^[0-9]+$ ]] || CLOSURE_PATH_COUNT=0
     if [[ -z "$upload_list" ]]; then
         info "Nothing to upload — every path has an external or existing signature"
-        write_summary "${#refs_array[@]}" 0 0 "${#paths_array[@]}"
+        write_summary "${#refs_array[@]}" 0 0 "${#paths_array[@]}" "$CLOSURE_PATH_COUNT"
         return 0
     fi
     local upload_array
@@ -57,12 +60,14 @@ full_pipeline() {
     # 5. Upload NARs + index manifest to GHCR.
     upload_to_oci "${paths_array[@]}"
 
-    write_summary "${#refs_array[@]}" "${#upload_array[@]}" "${#upload_array[@]}" "${#paths_array[@]}"
+    local cached_paths=$(( CLOSURE_PATH_COUNT - ${#upload_array[@]} ))
+    (( cached_paths >= 0 )) || cached_paths=0
+    write_summary "${#refs_array[@]}" "${#upload_array[@]}" "${#upload_array[@]}" "${#paths_array[@]}" "$cached_paths"
     info "Pipeline complete!"
 }
 # Write a GitHub Actions step summary if available
 write_summary() {
-    local outputs="$1" new_paths="$2" uploaded="$3" total_outputs="$4"
+    local outputs="$1" new_paths="$2" uploaded="$3" total_outputs="$4" cached_paths="$5"
     if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
         cat >> "$GITHUB_STEP_SUMMARY" <<EOF
 ## Cache Build Summary
@@ -72,7 +77,7 @@ write_summary() {
 | Flake outputs discovered | $outputs |
 | Output paths built | $total_outputs |
 | New paths cached to GHCR | $new_paths |
-| Paths already cached | skipped |
+| Paths already cached | $cached_paths |
 EOF
     fi
 }

@@ -106,8 +106,16 @@ find_locally_built_paths() {
 
     # Walk the closure once. `nix path-info --json --recursive` returns
     # either a list (newer Nix) or a path-keyed object (older Nix); the
-    # jq normalization handles both.
-    nix path-info --json --recursive "${paths[@]}" 2>/dev/null | \
+    # jq normalization handles both. Keep the total so the caller can report
+    # how many paths came from a cache instead of being built/uploaded here.
+    local closure_json
+    closure_json=$(nix path-info --json --recursive "${paths[@]}" 2>/dev/null || true)
+    CLOSURE_PATH_COUNT=$(printf '%s' "$closure_json" | jq 'length' 2>/dev/null || echo 0)
+    [[ "$CLOSURE_PATH_COUNT" =~ ^[0-9]+$ ]] || CLOSURE_PATH_COUNT=0
+    # This function is called via command substitution, so a plain variable
+    # assignment would be lost in the subshell. Persist the count for the caller.
+    printf '%s\n' "$CLOSURE_PATH_COUNT" > "${NIXCACHE_WORK_DIR}/closure-path-count"
+    printf '%s' "$closure_json" | \
         jq -r '
             (if type == "array" then .
              else (to_entries | map({path: .key} + .value))
