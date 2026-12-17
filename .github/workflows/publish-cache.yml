@@ -39,7 +39,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
 
       # The signing key turns into NIXCACHE_SIGNING_KEY_FILE and is mandatory:
       # unsigned NARs are rejected by clients that trust our public key.
