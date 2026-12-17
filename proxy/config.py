@@ -13,7 +13,7 @@ def _default_index_dir() -> Path:
     # Honour an explicit NIXCACHE_INDEX_DIR first, then systemd's
     # $CACHE_DIRECTORY (set when the unit declares CacheDirectory=),
     # and only fall back to $HOME/.cache if neither is set. DynamicUser
-    # services have no writable home — falling through to Path.home()
+    # services have no writable home, falling through to Path.home()
     # there gets you /.cache on a read-only root fs, which then crashes
     # every request with an OSError.
     explicit = os.environ.get("NIXCACHE_INDEX_DIR")

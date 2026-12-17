@@ -1,6 +1,6 @@
 # Export store paths as compressed NARs + narinfo (text written by narinfo.py).
 
-# export_paths_directly <store_paths...> — export only the given paths as NARs
+# export_paths_directly <store_paths...>: export only the given paths as NARs
 # MUCH faster than `nix copy --to file://`: dump, compress, hash, narinfo, sign.
 export_paths_directly() {
     local paths=("$@")

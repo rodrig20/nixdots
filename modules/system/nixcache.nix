@@ -1,5 +1,5 @@
 # Self-hosted binary cache: serves the NARs published to GHCR as a substituter.
-# Publishing happens in CI (publish-cache.yml); this module only runs the local
+# Publishing happens in CI (publish-cache.yml), this module only runs the local
 # proxy on localhost:37515, so rebuilds substitute our own paths instead of
 # recompiling them. Signing: private half in the NIX_SIGNING_KEY secret, public
 # half in flake.nix nixConfig (trusted by modules/system/nix, not repeated here).
@@ -23,7 +23,7 @@ in
 
       # publicKey stays at the upstream "" default on purpose: the key is
       # already in flake.nix nixConfig.extra-trusted-public-keys (applied by
-      # modules/system/nix), which keeps a single definition; requireSignatures
+      # modules/system/nix), which keeps a single definition, requireSignatures
       # keeps its default of true.
     };
   };

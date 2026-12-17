@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Create a libvirt/QEMU VM that mirrors a nixdots host's firmware settings:
-#   - UEFI (OVMF) vs legacy BIOS, based on the host's boot loader;
+#   - UEFI (OVMF) vs legacy BIOS, based on the host's boot loader.
 #   - Secure Boot in Setup Mode (OVMF secure code + blank NVRAM), so sbctl can
-#     create/enroll keys from the guest;
+#     create/enroll keys from the guest.
 #   - TPM 2.0 via swtpm when the host uses systemSettings.disko.luks.tpm2.
 #
 # The host configuration is only evaluated, never modified.
@@ -129,7 +129,7 @@ stage_shares() {
     [[ "$source" != *,* && "$tag" != *,* ]] || die "--share spec contains a comma: $spec"
 
     # Independent snapshot. The staging directory is required because 9p
-    # cannot export a single file; the pen itself keeps files at its root.
+    # cannot export a single file, the pen itself keeps files at its root.
     staged="$SHARE_STAGE/$tag"
     rm -rf "$staged"
     mkdir -p "$staged"
@@ -413,7 +413,7 @@ ARGS=(
 if [[ "$FIRMWARE" == "uefi" ]]; then
   ARGS+=(--boot "firmware=efi,firmware.feature0.name=secure-boot,firmware.feature0.enabled=$([[ "$SECUREBOOT" == "true" ]] && echo yes || echo no),firmware.feature1.name=enrolled-keys,firmware.feature1.enabled=no,${BOOT_DEVS}")
   if [[ "$SECUREBOOT" == "true" ]]; then
-    # OVMF's secure image requires SMM; libvirt usually adds it automatically,
+    # OVMF's secure image requires SMM, libvirt usually adds it automatically,
     # but make it explicit so the Setup Mode guest is reproducible.
     ARGS+=(--features smm.state=on)
   fi
@@ -426,7 +426,7 @@ if [[ "$TPM2" == "true" ]]; then
   # so PCR 7 survives reboots and LUKS can be sealed to it.
   ARGS+=(--tpm "backend.type=emulator,backend.version=2.0,backend.persistent_state=yes,model=tpm-crb")
 else
-  # virt-install may add a TPM automatically for UEFI guests; disable it so the
+  # virt-install may add a TPM automatically for UEFI guests, disable it so the
   # VM matches a host that does not use TPM2.
   ARGS+=(--tpm none)
 fi

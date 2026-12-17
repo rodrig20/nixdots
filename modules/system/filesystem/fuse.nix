@@ -1,5 +1,5 @@
 # Allows --allow-other on FUSE mounts (writes user_allow_other to
-# /etc/fuse.conf); without it fusermount rejects the flag.
+# /etc/fuse.conf), without it fusermount rejects the flag.
 { config, pkgs, lib, ... }:
 
 {

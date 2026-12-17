@@ -1,6 +1,6 @@
 # UEFI Secure Boot via Lanzaboote (requires systemSettings.boot.enable).
 #
-# One-time setup (keys are NOT created by Nix; they must exist before switch):
+# One-time setup (keys are NOT created by Nix, they must exist before switch):
 #   1. BIOS -> Secure Boot -> Clear keys / Setup Mode
 #   2. sudo sbctl create-keys
 #   3. sudo nixos-rebuild switch --flake /home/rodri/nixdots#<host>
@@ -38,7 +38,7 @@ in
     };
   };
 
-  # Imports cannot be conditional, so the module is always imported;
+  # Imports cannot be conditional, so the module is always imported,
   # it only activates when boot.lanzaboote.enable is set below.
   imports = [ inputs.lanzaboote.nixosModules.lanzaboote ];
 

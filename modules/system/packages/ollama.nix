@@ -20,7 +20,7 @@ in
       user = "ollama";
       group = "ollama";
 
-      # Vulkan backend only on Intel iGPU (SYCL/oneAPI not packaged yet);
+      # Vulkan backend only on Intel iGPU (SYCL/oneAPI not packaged yet),
       # stock build elsewhere.
       package =
         if isIntelIGpu then
@@ -41,7 +41,7 @@ in
       };
     };
 
-    # Upstream sets DynamicUser even with User=/Group=; force it off.
+    # Upstream sets DynamicUser even with User=/Group=, force it off.
     systemd.services.ollama.serviceConfig.DynamicUser = lib.mkForce false;
 
     # Include the parent: impermanence creates it root-owned on fresh installs.

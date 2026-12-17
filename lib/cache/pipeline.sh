@@ -26,7 +26,7 @@ full_pipeline() {
     printf '    %s\n' "${refs_array[@]}" >&2
 
     # 2. Build all outputs. Nix does narinfo resolution and substitution
-    #    inline, interleaved with compilation — no separate dry-run pass.
+    #    inline, interleaved with compilation, no separate dry-run pass.
     #    --accept-flake-config so the flake's extra-substituters (jovian,
     #    cachyos via lantian, etc.) are used in parallel with cache.nixos.org.
     local output_paths
@@ -35,7 +35,7 @@ full_pipeline() {
     mapfile -t paths_array <<< "$output_paths"
     info "Built ${#paths_array[@]} top-level output(s)"
 
-    # Done with the self-substituter — the rest is local + GHCR uploads.
+    # Done with the self-substituter, the rest is local + GHCR uploads.
     stop_self_substituter
 
     # 3. Signature-based filter: upload only paths built locally (no sig).

@@ -1,5 +1,5 @@
 # Removes completed items from TODO.md once a month.
-# Convention: finish an item by marking it [x]; this job drops those lines.
+# Convention: finish an item by marking it [x], this job drops those lines.
 # Only TODO.md is touched, so no build or cache workflow needs to re-run.
 name: Prune TODO
 

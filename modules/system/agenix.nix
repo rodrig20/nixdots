@@ -49,7 +49,7 @@ in
     };
   };
 
-  # Imports cannot be conditional; the NixOS module only activates via age.* below.
+  # Imports cannot be conditional, the NixOS module only activates via age.* below.
   imports = [ inputs.agenix.nixosModules.default ];
 
   config = lib.mkIf cfg.enable {

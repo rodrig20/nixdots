@@ -25,7 +25,7 @@ in
       package = pkgs.hyprland;
       systemd.enable = false;
 
-      # Hyprland 0.56: no cursor.size option — size is env-only.
+      # Hyprland 0.56: no cursor.size option, size is env-only.
       settings.env = [
         { _args = [ "XCURSOR_SIZE" cursorSize ]; }
         { _args = [ "XCURSOR_THEME" cursorName ]; }
@@ -60,7 +60,7 @@ in
       };
     };
 
-    # hyprland.lua is HM-generated as a store symlink; replace it with a writable copy
+    # hyprland.lua is HM-generated as a store symlink, replace it with a writable copy
     # at activation so GUI tools can edit it at runtime. Rebuild/activation restores
     # the declarative HM-generated version.
     home.activation.resetHyprlandLua = lib.hm.dag.entryAfter [ "writeBoundary" ] ''

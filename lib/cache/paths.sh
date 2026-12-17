@@ -75,10 +75,10 @@ build_outputs() {
 get_closure() {
     nix-store --query --requisites "$@" | sort -u
 }
-# find_locally_built_paths — enumerate the full closure of the given output
+# find_locally_built_paths: enumerate the full closure of the given output
 # paths and return only those with NO signatures. Paths substituted from
 # any cache (external or our own) carry that cache's signature in their
-# narinfo; locally-built paths have no signature. Skip anything already in
+# narinfo, locally-built paths have no signature. Skip anything already in
 # our GHCR index (uploaded in a previous run). This replaces the old
 # --dry-run narinfo fan-out: it's pure local sqlite state, thousands of
 # times faster, and it's what cachix-action does.
@@ -105,7 +105,7 @@ find_locally_built_paths() {
     info "GHCR index contains $own_count previously-cached entries"
 
     # Walk the closure once. `nix path-info --json --recursive` returns
-    # either a list (newer Nix) or a path-keyed object (older Nix); the
+    # either a list (newer Nix) or a path-keyed object (older Nix), the
     # jq normalization handles both. Keep the total so the caller can report
     # how many paths came from a cache instead of being built/uploaded here.
     local closure_json

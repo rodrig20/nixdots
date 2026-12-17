@@ -1,4 +1,4 @@
-# Fonts: packages only; default font families are owned by Stylix (user module).
+# Fonts: packages only, default font families are owned by Stylix (user module).
 { config, pkgs, lib, ... }:
 
 let

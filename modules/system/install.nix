@@ -1,5 +1,5 @@
 # Optional install helper exposed as a runnable app/script in the flake.
-# It does NOT auto-run; it packages the repo's manual install flow into a
+# It does NOT auto-run, it packages the repo's manual install flow into a
 # single command with the required tools in PATH.
 { config, lib, pkgs, ... }:
 

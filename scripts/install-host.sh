@@ -131,7 +131,7 @@ if [[ "$VM" == "1" ]]; then
   FLAKE="$VM_TMP"
 
   # A flake inside a git repo only sees tracked files, so drop .git in the
-  # copy; otherwise vm.nix (new/untracked) would be invisible to nix build.
+  # copy, otherwise vm.nix (new/untracked) would be invisible to nix build.
   tar -C "$ORIG_FLAKE" -cf - \
     --exclude=.git \
     --exclude=result \
@@ -168,7 +168,7 @@ if [[ "$VM" == "1" ]]; then
 }
 NIX
 
-  # hosts/<host>/configuration.nix imports ./hardware.nix; keep that working.
+  # hosts/<host>/configuration.nix imports ./hardware.nix, keep that working.
   mv "$FLAKE/hosts/$HOST/hardware.nix" "$FLAKE/hosts/$HOST/hardware.orig.nix"
   printf '{ ... }: { imports = [ ./hardware.orig.nix ./vm.nix ]; }\n' \
     > "$FLAKE/hosts/$HOST/hardware.nix"

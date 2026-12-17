@@ -123,7 +123,7 @@ in
           ];
         };
 
-        # Plugin settings (base layer; GUI edits in settings.toml win).
+        # Plugin settings (base layer, GUI edits in settings.toml win).
         plugin_settings = {
           "fel/ocr" = {
             languages = "por+eng";

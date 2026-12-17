@@ -18,7 +18,7 @@ in
       overlays.enable = true;
       targets.gnome.enable = true;
       targets.plymouth.enable = true;
-      # System-wide GTK/Qt for root GUI apps; HM-only targets live in ./root.nix.
+      # System-wide GTK/Qt for root GUI apps. HM-only targets live in ./root.nix.
       targets.gtk.enable = true;
       targets.qt.enable = true;
     };

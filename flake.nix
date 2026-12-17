@@ -2,7 +2,7 @@
   description = "NixOS multi-machine configuration";
 
   # Binary caches for faster package downloads.
-  # The nixdots key signs the cache published by publish-cache.yml; the localhost
+  # The nixdots key signs the cache published by publish-cache.yml, the localhost
   # substituter belongs to services.nixcache-proxy, so CI never reaches for a
   # proxy that only exists on NixOS hosts.
   nixConfig = {
@@ -80,7 +80,7 @@
       flake = false;
     };
 
-    # Official Anthropic agent skills collection. Pinned in flake.lock; update with `nix flake update anthropics-skills`.
+    # Official Anthropic agent skills collection. Pinned in flake.lock, update with `nix flake update anthropics-skills`.
     anthropics-skills = {
       url = "github:anthropics/skills";
       flake = false;

@@ -53,7 +53,7 @@ upload_to_oci() {
             continue
         }
 
-        # Append one-line JSON receipt; the final index-build reads these.
+        # Append one-line JSON receipt, the final index-build reads these.
         jq -n -c \
             --arg hash "$hash" \
             --arg narinfo_file "$narinfo" \
@@ -153,7 +153,7 @@ update_cache_index() {
 
     oci_push_manifest "cache-index" "$manifest"
 
-    # One JSON receipt per uploaded path; merge-index.py keys new entries by
+    # One JSON receipt per uploaded path, merge-index.py keys new entries by
     # store hash, so the receipt count matches the "N new" count it reports.
     local new_entries
     new_entries=$(jq -s 'length' "$receipts_file")

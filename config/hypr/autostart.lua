@@ -7,7 +7,7 @@ hl.on("hyprland.start", function ()
     hl.exec_cmd("xhost +SI:localuser:root")
 
     -- Graphical session target: required by xdg-desktop-portal.service
-    -- (Requisite). GDM doesn't activate it for Hyprland; the drop-in in
+    -- (Requisite). GDM doesn't activate it for Hyprland, the drop-in in
     -- modules/system/desktop/default.nix allows this manual start.
     hl.exec_cmd("systemctl --user start graphical-session.target")
 

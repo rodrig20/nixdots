@@ -1,7 +1,7 @@
 # Drop cache-index entries that are neither in the current closure nor younger
-# than the retention window (30 days; override per run). Weekly, Sunday 03:00
+# than the retention window (30 days, override per run). Weekly, Sunday 03:00
 # UTC, and on manual dispatch with dry_run=true to preview. Only the index
-# manifest is rewritten — NAR blobs stay, since GHCR has no server-side GC and
+# manifest is rewritten, NAR blobs stay, since GHCR has no server-side GC and
 # deleting them would break narinfos still referencing them.
 name: Garbage collect binary cache
 
@@ -177,7 +177,7 @@ jobs:
             rm -f "$CONFIG_FILE"
           fi
 
-      # No-op if the proxy never started; keeps the runner tidy on failure too.
+      # No-op if the proxy never started, keeps the runner tidy on failure too.
       - name: Stop cache proxy
         if: always()
         run: source lib/cache-builder.sh && stop_self_substituter

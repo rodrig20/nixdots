@@ -42,7 +42,7 @@ in
       };
     };
 
-    # Stylix owns the cursor theme/size; hyprcursor format is still ours.
+    # Stylix owns the cursor theme/size, hyprcursor format is still ours.
     home.pointerCursor.hyprcursor = {
       enable = true;
       size = 30;

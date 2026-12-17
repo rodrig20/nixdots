@@ -92,7 +92,7 @@ class CacheHandler(http.server.BaseHTTPRequestHandler):
     def _serve_narinfo(self, path: str):
         store_hash = path.lstrip("/").removesuffix(".narinfo")
 
-        # Look up in our OCI index — instant, no network
+        # Look up in our OCI index, instant, no network
         entry = cache_index.lookup(store_hash)
         if entry and "narinfo" in entry:
             body = entry["narinfo"].encode("utf-8")
@@ -112,7 +112,7 @@ class CacheHandler(http.server.BaseHTTPRequestHandler):
         nar_basename = path.removeprefix("/nar/")
         ct = "application/x-xz" if nar_basename.endswith(".xz") else "application/x-nix-nar"
 
-        # Try our GHCR cache — stream directly
+        # Try our GHCR cache, stream directly
         nar_digest = cache_index.find_nar_digest(nar_basename)
         if nar_digest:
             resp, length = ghcr_stream_blob(nar_digest)
@@ -121,7 +121,7 @@ class CacheHandler(http.server.BaseHTTPRequestHandler):
                 resp.close()
                 return
 
-        # Fall back to upstream — stream directly
+        # Fall back to upstream, stream directly
         resp, length = upstream_stream_nar(path)
         if resp is not None:
             self._stream_response(resp, length, ct)

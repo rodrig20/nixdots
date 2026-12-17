@@ -2,7 +2,7 @@
 # Build, filter and upload a Nix binary cache to GHCR (OCI).
 #
 # Entry point only: shared defaults and info/err, then sources lib/cache/*.sh
-# (one file per responsibility; the map lives in the README). Derived from
+# (one file per responsibility, the map lives in the README). Derived from
 # cmspam/nixcache-oci @ 838bed6046ff2f0428b49485ebd07269cd0fc399 and split into
 # files locally, so re-syncing means re-applying that split by hand.
 #
@@ -24,7 +24,7 @@ NIXCACHE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 : "${NIXCACHE_UPSTREAM_CACHES:=https://cache.nixos.org}"
 : "${NIXCACHE_IMAGE:=${NIXCACHE_REGISTRY}/${NIXCACHE_REPO}/nix-cache}"
 
-# Filled by find_locally_built_paths; used by the pipeline summary.
+# Filled by find_locally_built_paths, used by the pipeline summary.
 : "${CLOSURE_PATH_COUNT:=0}"
 
 CACHE_DIR="${NIXCACHE_WORK_DIR}/cache"

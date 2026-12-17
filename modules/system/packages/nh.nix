@@ -22,7 +22,7 @@ in
 
       clean = {
         enable = cfg.clean.enable;
-        # Preserves direnv GC roots; nix.gc.automatic is disabled while active.
+        # Preserves direnv GC roots, nix.gc.automatic is disabled while active.
         extraArgs = "--no-direnv --keep-since 4d --keep 3";
       };
     };

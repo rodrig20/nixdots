@@ -43,7 +43,7 @@ jobs:
           fi
 
       # Reuse what publish-cache.yml already uploaded instead of rebuilding it.
-      # The proxy reads the public package anonymously; a missing cache just
+      # The proxy reads the public package anonymously, a missing cache just
       # falls through to cache.nixos.org as before.
       - name: Start cache proxy
         env:
@@ -241,7 +241,7 @@ jobs:
             fi
           } >> "$GITHUB_STEP_SUMMARY" || true
 
-      # The proxy only exists to serve the builds above; shut it down even when
+      # The proxy only exists to serve the builds above, shut it down even when
       # an earlier step failed (no-op if it never started).
       - name: Stop cache proxy
         if: always()

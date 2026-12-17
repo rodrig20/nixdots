@@ -21,7 +21,7 @@ in
   options.systemSettings.impermanence = {
     enable = lib.mkEnableOption "impermanence (ephemeral btrfs root, persistent data)";
 
-    # Single source of truth for where modules link their state into; also the
+    # Single source of truth for where modules link their state into, also the
     # mount point of the persistent subvolume (same name, e.g. subvol=persistent).
     persistentStoragePath = lib.mkOption {
       type = lib.types.str;
@@ -31,7 +31,7 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    # The mount itself comes from disko; it only needs to be available early
+    # The mount itself comes from disko, it only needs to be available early
     # enough for impermanence to link state into it during boot.
     fileSystems.${cfg.persistentStoragePath}.neededForBoot = true;
 

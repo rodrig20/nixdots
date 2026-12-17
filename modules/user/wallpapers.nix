@@ -11,7 +11,7 @@ in
   config = lib.mkIf cfg.enable {
     home.file."Pictures/Wallpapers" = {
       source = inputs.self + "/assets/wallpapers";
-      recursive = true; # symlink files individually; keep the directory writable
+      recursive = true; # symlink files individually, keep the directory writable
     };
   };
 }

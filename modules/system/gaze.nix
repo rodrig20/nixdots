@@ -58,7 +58,7 @@ in
     };
   };
 
-  # Imports cannot be conditional, so the module is always imported;
+  # Imports cannot be conditional, so the module is always imported,
   # it only activates when services.gaze.enable is set below.
   imports = [ inputs.gaze.nixosModules.default ];
 
@@ -72,10 +72,10 @@ in
         package = inputs.gaze.packages.${system}.gaze-gui;
       };
 
-      # Upstream default is [ "sudo" "polkit-1" ]; keep only sudo.
+      # Upstream default is [ "sudo" "polkit-1" ], keep only sudo.
       pam.defaultServices = [ "sudo" ];
 
-      # Nix owns the config; the mutableConfig default seeds once and never overwrites.
+      # Nix owns the config, the mutableConfig default seeds once and never overwrites.
       mutableConfig = false;
 
       # A face match unseals the keyring password from the TPM, so the login keyring opens too.
@@ -84,7 +84,7 @@ in
           encrypt_templates = true;
           unlock_gnome_keyring = true;
         };
-        # Empty string disables a camera; both empty means password only.
+        # Empty string disables a camera, both empty means password only.
         cameras = {
           rgb = cfg.camera.rgb;
           ir = cfg.camera.ir;
@@ -102,7 +102,7 @@ in
         # Installs the GNOME extension and wires face auth into the gdm greeter.
         enable = true;
         gdmFaceLogin = true;
-        # Lock-screen face unlock is GNOME-only; irrelevant on Hyprland.
+        # Lock-screen face unlock is GNOME-only, irrelevant on Hyprland.
         enableForUsers = false;
       };
     };

@@ -31,8 +31,8 @@ def main():
 
     def shutdown(signum, frame):
         # server.shutdown() blocks until serve_forever() returns. If we call
-        # it from this signal handler — which runs on the same thread as
-        # serve_forever() — we deadlock: serve_forever() can't exit until
+        # it from this signal handler, which runs on the same thread as
+        # serve_forever(), we deadlock: serve_forever() can't exit until
         # the handler returns, the handler can't return until shutdown()
         # exits. systemd then waits TimeoutStopSec (default 90s) before
         # SIGKILL. Spin shutdown() off in a separate thread so the handler

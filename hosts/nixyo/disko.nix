@@ -14,7 +14,7 @@
 # LUKS/TPM2 are per-host choices made in hosts/<host>/configuration.nix:
 #   systemSettings.disko.luks.enable = true;
 #   systemSettings.disko.luks.tpm2 = true;   # only meaningful with LUKS
-# NixOS evaluation reads those options from `config`; the installer passes the
+# NixOS evaluation reads those options from `config`, the installer passes the
 # same values as --argstr luks / --argstr tpm2 (and measuredBoot when used),
 # plus --argstr passwordFile.
 { config ? null
@@ -31,7 +31,7 @@
 let
   fromHost = config != null;
 
-  # `--argstr` passes strings; the NixOS module system passes real booleans.
+  # `--argstr` passes strings, the NixOS module system passes real booleans.
   asBool = v: v == true || v == "true";
   luksEnable = if fromHost then config.systemSettings.disko.luks.enable else asBool luks;
   tpm2Enable = luksEnable && (
@@ -79,14 +79,14 @@ let
     };
   };
 
-  # With LUKS the btrfs partition is the mapper device; /boot and swap stay
+  # With LUKS the btrfs partition is the mapper device, /boot and swap stay
   # plaintext. Disko adds boot.initrd.luks.devices."cryptroot" automatically.
   rootContent =
     if luksEnable then
       {
         type = "luks";
         name = "cryptroot";
-        # null => disko asks interactively; install.sh always passes a file.
+        # null => disko asks interactively, install.sh always passes a file.
         passwordFile = passwordFile;
         # These options must match the systemd-cryptenroll call in install.sh.
         # Measured boot locks the key to a pcrlock policy (not a fixed PCR7 value).

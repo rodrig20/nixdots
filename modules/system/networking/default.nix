@@ -20,7 +20,7 @@ in
 
     # Impermanence: Wi-Fi/Ethernet connections are created by hand (nmcli/GUI),
     # so they must survive the ephemeral root. Host keys are only persisted
-    # once sshd is enabled somewhere; without the daemon they don't exist.
+    # once sshd is enabled somewhere, without the daemon they don't exist.
     environment.persistence.${config.systemSettings.impermanence.persistentStoragePath} =
       lib.mkIf config.systemSettings.impermanence.enable {
         directories = [ "/etc/NetworkManager/system-connections" ];

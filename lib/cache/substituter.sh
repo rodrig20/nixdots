@@ -2,7 +2,7 @@
 
 # ── Self-substituter ──────────────────────────────────────────────────
 
-# start_self_substituter — start the proxy on the CI runner so Nix can pull
+# start_self_substituter: start the proxy on the CI runner so Nix can pull
 # previously-cached paths from our own GHCR cache instead of rebuilding them.
 start_self_substituter() {
     info "Starting self-substituter to reuse previously cached builds"
@@ -15,7 +15,7 @@ start_self_substituter() {
         return 0
     fi
 
-    # NIXCACHE_UPSTREAM="" — skip proxy's internal upstream fallback. Nix
+    # NIXCACHE_UPSTREAM="": skip proxy's internal upstream fallback. Nix
     # already queries cache.nixos.org and the flake's other substituters
     # directly in parallel, so the proxy blocking on an upstream HTTP call
     # per miss just serializes what Nix would otherwise do concurrently.

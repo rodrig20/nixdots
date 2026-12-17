@@ -25,7 +25,7 @@ jobs:
       - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
 
       # Reuse what publish-cache.yml already uploaded instead of rebuilding it.
-      # Same mechanism as auto-update.yml; a missing cache falls through to
+      # Same mechanism as auto-update.yml, a missing cache falls through to
       # cache.nixos.org as before, so a PR never fails here.
       - name: Start cache proxy
         env:
@@ -45,7 +45,7 @@ jobs:
               --no-link --print-out-paths --accept-flake-config
           done
 
-      # No-op if the proxy never started; keeps the runner tidy on failure too.
+      # No-op if the proxy never started, keeps the runner tidy on failure too.
       - name: Stop cache proxy
         if: always()
         run: source lib/cache-builder.sh && stop_self_substituter

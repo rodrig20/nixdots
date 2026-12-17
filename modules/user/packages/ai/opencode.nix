@@ -200,7 +200,7 @@ let
           "git config --get*" = lib.hm.dag.entryAfter [ "*" ] "allow";
           "git tag --list*" = lib.hm.dag.entryAfter [ "*" ] "allow";
           "git stash list*" = lib.hm.dag.entryAfter [ "*" ] "allow";
-          # Listing branches is read-only; `git branch -D` deletes and still falls through to "*" = ask.
+          # Listing branches is read-only, `git branch -D` deletes and still falls through to "*" = ask.
           "git branch --list*" = lib.hm.dag.entryAfter [ "*" ] "allow";
           "git branch -a" = lib.hm.dag.entryAfter [ "*" ] "allow";
           "git branch -r" = lib.hm.dag.entryAfter [ "*" ] "allow";
@@ -377,7 +377,7 @@ let
   };
 
   # Stable symlink created by agenix at activation. The decrypted key stays in
-  # $XDG_RUNTIME_DIR; OpenCode reads it from here at runtime via {file:...}.
+  # $XDG_RUNTIME_DIR. OpenCode reads it from here at runtime via {file:...}.
   # No plaintext key ever enters the Nix store (or the published cache).
   openrouterKeyFile = "${config.xdg.configHome}/opencode/openrouter-api-key";
 in
@@ -519,7 +519,7 @@ in
           cfg.agents;
     };
 
-    # Always-on flag read by the upstream plugin every turn. Presence = on; disable via `iHaveAdhdAlwaysOn = false` + rebuild.
+    # Always-on flag read by the upstream plugin every turn. Presence = on, disable via `iHaveAdhdAlwaysOn = false` + rebuild.
     xdg.configFile."opencode/.i-have-adhd-always" = lib.mkIf cfg.iHaveAdhdAlwaysOn {
       text = "";
     };

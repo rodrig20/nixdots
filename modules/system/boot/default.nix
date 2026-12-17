@@ -1,4 +1,4 @@
-# Boot loader (systemd-boot unless Lanzaboote/Secure Boot replaces it);
+# Boot loader (systemd-boot unless Lanzaboote/Secure Boot replaces it),
 # the kernel is chosen per host.
 { config, lib, ... }:
 
@@ -9,7 +9,7 @@ in
   options.systemSettings.boot = {
     enable = lib.mkEnableOption "silent boot (systemd-boot unless Secure Boot replaces it)";
 
-    # Each host picks its own kernel; null keeps the NixOS default (pkgs.linuxPackages).
+    # Each host picks its own kernel, null keeps the NixOS default (pkgs.linuxPackages).
     kernelPackages = lib.mkOption {
       type = with lib.types; nullOr raw;
       default = null;

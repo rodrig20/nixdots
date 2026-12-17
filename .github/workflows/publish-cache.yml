@@ -9,7 +9,7 @@ run-name: Publish binary cache
 on:
   push:
     branches: [main]
-    # Only paths that can change the closure; flake.lock counts (input bumps).
+    # Only paths that can change the closure, flake.lock counts (input bumps).
     paths:
       - "flake.nix"
       - "flake.lock"
@@ -61,7 +61,7 @@ jobs:
           fi
 
       # The pipeline authenticates to GHCR itself through GITHUB_TOKEN
-      # (curl + OCI token exchange in lib/cache-builder.sh); no docker involved.
+      # (curl + OCI token exchange in lib/cache-builder.sh), no docker involved.
       # No `nix flake update` either: auto-update.yml already owns flake.lock,
       # running it twice per push would race on commits.
       - name: Build and publish cache

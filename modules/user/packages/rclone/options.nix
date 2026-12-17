@@ -1,6 +1,6 @@
 # Options for userSettings.programs.rclone.
-# enable/mountPoint are set in the host configuration.nix; config/secrets
-# live in catalog.nix; default.nix consumes both.
+# enable/mountPoint are set in the host configuration.nix, config/secrets
+# live in catalog.nix, default.nix consumes both.
 { lib, ... }:
 
 {
@@ -78,7 +78,7 @@
       );
 
       # A non-empty `default` (priority 1500) is discarded as soon as the host
-      # sets any remote (priority 100); the catalogue lives in catalog.nix
+      # sets any remote (priority 100), the catalogue lives in catalog.nix
       # (config), which merges equal-to-equal.
       default = { };
 
