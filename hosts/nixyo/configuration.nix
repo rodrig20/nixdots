@@ -52,6 +52,7 @@
       hostName = "nixyo";
       protonVpn.enable = true;
     };
+    ssh.client.enable = true;
     audio.enable = true;
     users = {
       enable = true;

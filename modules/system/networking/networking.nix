@@ -1,11 +1,11 @@
-# Networking and SSH agent.
+# Networking.
 { config, pkgs, lib, ... }:
 
 let
   cfg = config.systemSettings.networking;
 in
 {
-  options.systemSettings.networking.enable = lib.mkEnableOption "networking (NetworkManager + SSH agent)";
+  options.systemSettings.networking.enable = lib.mkEnableOption "networking (NetworkManager)";
   options.systemSettings.networking.hostName = lib.mkOption {
     type = lib.types.str;
     default = "nixos";
@@ -31,9 +31,5 @@ in
           { file = "/etc/ssh/ssh_host_rsa_key.pub"; method = "symlink"; }
         ];
       };
-
-    programs.ssh = {
-      startAgent = true;
-    };
   };
 }

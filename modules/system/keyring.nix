@@ -10,7 +10,8 @@ in
   config = lib.mkIf cfg.enable {
     services.gnome.gnome-keyring.enable = true;
 
-    # ssh-agent is already handled by programs.ssh.startAgent (networking module)
+    # ssh-agent is handled by systemSettings.ssh.client (programs.ssh.startAgent)
+    # when enabled; keep gcr-ssh-agent disabled to avoid conflicts.
     services.gnome.gcr-ssh-agent.enable = false;
   };
 }
