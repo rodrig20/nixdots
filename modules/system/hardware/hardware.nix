@@ -5,7 +5,67 @@ let
   cfg = config.systemSettings.hardware;
 in
 {
-  options.systemSettings.hardware.enable = lib.mkEnableOption "hardware configuration";
+  options.systemSettings.hardware = {
+    enable = lib.mkEnableOption "hardware configuration";
+
+    power = {
+      powerProfilesDaemon.enable = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+        description = "Enable power-profiles-daemon for power profile switching.";
+      };
+
+      upower.enable = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+        description = "Enable UPower for battery/power reporting.";
+      };
+
+      lidSwitch = lib.mkOption {
+        type = lib.types.enum [ "ignore" "poweroff" "reboot" "halt" "kexec" "suspend" "hibernate" "hybrid-sleep" "suspend-then-hibernate" "lock" ];
+        default = "suspend-then-hibernate";
+        description = "Logind action when the lid is closed on battery.";
+      };
+
+      lidSwitchDocked = lib.mkOption {
+        type = lib.types.enum [ "ignore" "poweroff" "reboot" "halt" "kexec" "suspend" "hibernate" "hybrid-sleep" "suspend-then-hibernate" "lock" ];
+        default = "suspend-then-hibernate";
+        description = "Logind action when the lid is closed while docked.";
+      };
+
+      lidSwitchExternalPower = lib.mkOption {
+        type = lib.types.enum [ "ignore" "poweroff" "reboot" "halt" "kexec" "suspend" "hibernate" "hybrid-sleep" "suspend-then-hibernate" "lock" ];
+        default = "suspend-then-hibernate";
+        description = "Logind action when the lid is closed on external power.";
+      };
+
+      suspendThenHibernateDelay = lib.mkOption {
+        type = lib.types.str;
+        default = "30min";
+        description = "Delay before hibernation when using suspend-then-hibernate.";
+      };
+
+      zram = {
+        enable = lib.mkOption {
+          type = lib.types.bool;
+          default = true;
+          description = "Enable zram swap.";
+        };
+
+        memoryPercent = lib.mkOption {
+          type = lib.types.ints.positive;
+          default = 40;
+          description = "Maximum zram size as a percentage of RAM.";
+        };
+
+        priority = lib.mkOption {
+          type = lib.types.int;
+          default = 100;
+          description = "zram swap priority.";
+        };
+      };
+    };
+  };
 
   options.hardware.pc = lib.mkOption {
     type = lib.types.submodule {
@@ -61,29 +121,27 @@ in
       lib.mkIf config.systemSettings.impermanence.enable {
         directories = [ "/var/lib/bluetooth" ];
       };
-    services.power-profiles-daemon.enable = true;
-    services.upower.enable = true;
+    services.power-profiles-daemon.enable = cfg.power.powerProfilesDaemon.enable;
+    services.upower.enable = cfg.power.upower.enable;
 
-    # Physical power button
+    # Physical power button / lid behavior (declarative per host).
     services.logind.settings.Login = {
       HandlePowerKey = "suspend";
       HandlePowerKeyLongPress = "poweroff";
 
-      # Lid: suspend now, then hibernate once the delay below elapses.
-      HandleLidSwitch = "suspend-then-hibernate";
-      HandleLidSwitchDocked = "suspend-then-hibernate";
-      HandleLidSwitchExternalPower = "suspend-then-hibernate";
+      HandleLidSwitch = cfg.power.lidSwitch;
+      HandleLidSwitchDocked = cfg.power.lidSwitchDocked;
+      HandleLidSwitchExternalPower = cfg.power.lidSwitchExternalPower;
     };
 
-    # suspend-then-hibernate
-    systemd.sleep.settings.Sleep.HibernateDelaySec = "30min";
+    systemd.sleep.settings.Sleep.HibernateDelaySec = cfg.power.suspendThenHibernateDelay;
 
     services.fstrim.enable = true;
     services.smartd.enable = true;
     zramSwap = {
-      enable = true;
-      memoryPercent = 40;
-      priority = 100;
+      enable = cfg.power.zram.enable;
+      memoryPercent = cfg.power.zram.memoryPercent;
+      priority = cfg.power.zram.priority;
     };
   };
 }
