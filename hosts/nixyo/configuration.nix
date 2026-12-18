@@ -106,7 +106,7 @@
       yazi.enable = true;
       zen-browser = {
         enable = true;
-        uiScale = "1.05";
+        uiScale = "1.15";
       };
       vesktop.enable = true;
       clipboard.enable = true;
