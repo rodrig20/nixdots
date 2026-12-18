@@ -6,6 +6,35 @@ let
 
   # "rclone-gdrive-token.age" → "rclone-gdrive-token" (age.secrets key).
   secretName = file: lib.removeSuffix ".age" (builtins.baseNameOf file);
+  enabledRemotes = lib.filterAttrs (_: remote: remote.enable) cfg.remotes;
+  mountedRemotes = lib.filterAttrs (_: remote: remote.mountPoint != null) enabledRemotes;
+
+  # Conservative hardening for user FUSE mount services. Keep network/home/FUSE
+  # access working, but reduce kernel and privilege-escalation surface.
+  mountServiceHardening = {
+    NoNewPrivileges = true;
+    PrivateTmp = true;
+    PrivateDevices = true;
+    ProtectClock = true;
+    ProtectHostname = true;
+    ProtectKernelTunables = true;
+    ProtectKernelModules = true;
+    ProtectKernelLogs = true;
+    ProtectControlGroups = true;
+    ProtectProc = "invisible";
+    ProcSubset = "pid";
+    RestrictSUIDSGID = true;
+    RestrictNamespaces = true;
+    RestrictRealtime = true;
+    LockPersonality = true;
+    MemoryDenyWriteExecute = true;
+    SystemCallArchitectures = "native";
+    # @mount is required for fusermount/rclone mount integration.
+    SystemCallFilter = [ "@system-service" "~@privileged" "@mount" ];
+    CapabilityBoundingSet = "";
+    AmbientCapabilities = "";
+    UMask = "0077";
+  };
 in
 {
   imports = [
@@ -24,7 +53,7 @@ in
           lib.mapAttrsToList (_: file:
             lib.nameValuePair (secretName file) { file = file; }
           ) remote.secrets
-        ) (lib.filterAttrs (_: remote: remote.enable) cfg.remotes)
+        ) enabledRemotes
       )
     );
 
@@ -47,7 +76,19 @@ in
               };
           };
         };
-      }) (lib.filterAttrs (_: remote: remote.enable) cfg.remotes);
+      }) enabledRemotes;
     };
+
+    # Harden/shape mount services per remote (HM generates rclone-mount@<name>.service).
+    systemd.user.services = lib.mapAttrs' (name: remote:
+      lib.nameValuePair "rclone-mount@${name}" {
+        Service =
+          {
+            RestartSec = remote.service.restartSec;
+            TimeoutStopSec = remote.service.timeoutStopSec;
+          }
+          // lib.optionalAttrs remote.hardening.enable mountServiceHardening;
+      }
+    ) mountedRemotes;
   };
 }

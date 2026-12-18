@@ -73,6 +73,32 @@
                 Set in configuration.nix only if the defaults are not enough.
               '';
             };
+
+            service = {
+              restartSec = lib.mkOption {
+                type = lib.types.ints.positive;
+                default = 10;
+                description = "Seconds to wait before restarting a failed rclone mount user service (RestartSec).";
+              };
+
+              timeoutStopSec = lib.mkOption {
+                type = lib.types.ints.positive;
+                default = 30;
+                description = "Seconds before systemd force-stops a hanging rclone mount user service (TimeoutStopSec).";
+              };
+            };
+
+            hardening = {
+              enable = lib.mkOption {
+                type = lib.types.bool;
+                default = true;
+                description = ''
+                  Apply conservative systemd hardening to rclone mount user services.
+                  Keeps FUSE mount/network/home access working while reducing
+                  kernel, privilege-escalation and writable filesystem surface.
+                '';
+              };
+            };
           };
         }
       );
