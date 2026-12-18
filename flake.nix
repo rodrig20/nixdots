@@ -94,7 +94,7 @@
 
     # Google Antigravity CLI and apps
     antigravity-nix = {
-      url = "github:jacopone/antigravity-nix/v2.41.2-6477684595884032";
+      url = "github:jacopone/antigravity-nix/v2.42.0-6194469217894400";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
