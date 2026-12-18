@@ -7,3 +7,5 @@
 - [x] Create a way to boot a VM with the nixdots for testing
 - [ ] Add hyprmoncfg
 - [ ] Improve hyprland keybinds
+- [ ] Add CI workflow to validate Nix
+- [ ] Add backups for persistent data
