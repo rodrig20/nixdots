@@ -46,3 +46,8 @@ hl.bind("XF86AudioNext",         hl.dsp.exec_cmd("noctalia msg media next"),    
 hl.bind("XF86AudioPause",        hl.dsp.exec_cmd("noctalia msg media toggle"),     { locked = true, description = "Toggle media playback" })
 hl.bind("XF86AudioPlay",         hl.dsp.exec_cmd("noctalia msg media toggle"),     { locked = true, description = "Toggle media playback" })
 hl.bind("XF86AudioPrev",         hl.dsp.exec_cmd("noctalia msg media previous"),   { locked = true, description = "Previous track" })
+
+-- Calculator & extra keys
+hl.bind("XF86Calculator", hl.dsp.exec_cmd("noctalia msg panel-toggle launcher \"/c \""), { description = "Open calculator" })
+hl.bind("Print",          hl.dsp.exec_cmd("noctalia msg screenshot-fullscreen"), { description = "Take fullscreen screenshot (PrintScreen)" })
+hl.bind("XF86Favorites",  hl.dsp.exec_cmd("noctalia msg panel-toggle launcher"),  { description = "Open application launcher (Favorites)" })
