@@ -5,7 +5,7 @@
   imports = [
     inputs.zen-browser.homeModules.twilight
 
-    ./default.nix
+    ./user-modules.nix
   ];
 
   home.stateVersion = "26.05";

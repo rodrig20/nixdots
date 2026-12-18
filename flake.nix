@@ -170,7 +170,7 @@
             modules = [
               (./hosts + "/${host}" + "/configuration.nix")
 
-              ./modules/system
+              ./modules/system-modules.nix
 
               inputs.impermanence.nixosModules.impermanence
               inputs.disko.nixosModules.disko

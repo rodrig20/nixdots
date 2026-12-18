@@ -7,7 +7,7 @@ in
 lib.mkIf cfg.enable {
   home-manager.users.${cfg.name} = {
     imports = [
-      ../../../modules/user/home.nix
+      ../../../modules/home.nix
     ];
 
     userSettings.name = cfg.name;

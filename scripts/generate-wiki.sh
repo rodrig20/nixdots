@@ -453,7 +453,7 @@ def render_module_page(title: str, base: str, source: str) -> None:
     ]
     base_path = root / base
     categories = sorted(p for p in base_path.iterdir() if p.is_dir() and p.name != "hardware")
-    root_files = sorted(p for p in base_path.glob("*.nix") if p.name != "default.nix")
+    root_files = sorted(base_path.glob("*.nix"))
 
     def collect(files: list[Path]) -> list[tuple[str, list, list, list]]:
         entries: list[tuple[str, list, list, list]] = []

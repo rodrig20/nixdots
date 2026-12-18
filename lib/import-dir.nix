@@ -1,5 +1,7 @@
-# Recursively import modules under a directory, excluding `default.nix`.
-{ lib, dir, exclude ? [ "default.nix" ] }:
+# Recursively import all .nix files under a directory.
+# There are no special filenames: every .nix file is a module/fragment.
+# Entrypoints that must not be auto-imported live outside scanned module dirs.
+{ lib, dir }:
 
 let
   getDir = dir: lib.mapAttrs
@@ -12,6 +14,4 @@ let
     (lib.mapAttrsRecursive (path: type: lib.concatStringsSep "/" path) (getDir dir));
 in
 map (file: dir + "/${file}")
-  (lib.filter
-    (file: lib.hasSuffix ".nix" file && !(lib.elem file exclude))
-    (files dir))
+  (lib.filter (file: lib.hasSuffix ".nix" file) (files dir))

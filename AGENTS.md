@@ -6,16 +6,18 @@ Quick orientation for new agent sessions in this repository.
 
 - Personal NixOS flake for multiple machines (`flake.nix`, `nixos-unstable`).
 - Hosts are auto-discovered: every directory under `hosts/` becomes a `nixosConfigurations.<name>` output.
-- Shared modules are auto-imported from `modules/system/` and `modules/user/` via `lib/import-dir.nix`.
+- Shared modules are auto-imported recursively from `modules/system/` and `modules/user/` via `lib/import-dir.nix` (every `.nix` file is imported; no filename exceptions).
 
 ## Repo map
 
 - `flake.nix` — entry point; wires inputs, host outputs, Home Manager, disko, impermanence, agenix, stylix, nix-index.
 - `hosts/<host>/` — one machine per directory. Common files: `configuration.nix`, `hardware.nix`, `disko.nix`.
-- `modules/system/` — NixOS modules, gated by `systemSettings.*` options (usually `*.enable`).
-- `modules/user/` — Home Manager modules, gated by `userSettings.*` options (usually `programs.<name>.enable`).
+- `modules/system/` — NixOS module tree, gated by `systemSettings.*` options (usually `*.enable`).
+- `modules/user/` — Home Manager module tree, gated by `userSettings.*` options (usually `programs.<name>.enable`).
+- `modules/system-modules.nix` / `modules/user-modules.nix` — entrypoints that import the scanned module trees.
+- `modules/home.nix` — Home Manager entrypoint for a user.
 - `config/` — static dotfiles/config symlinked into `~/.config` by modules.
-- `lib/import-dir.nix` — recursive `.nix` importer used by module trees.
+- `lib/import-dir.nix` — recursive `.nix` importer used by module trees (no special-case filenames).
 - `scripts/` — maintenance/install scripts (notably `generate-wiki.sh`, `install-host.sh`).
 - `docs/` — documentation sources (wiki source of truth lives here / in Nix files).
 - `secrets/` + `agenix-rules.nix` — agenix-encrypted secrets and recipients.
@@ -25,7 +27,8 @@ Quick orientation for new agent sessions in this repository.
 
 - **New machine:** add `hosts/<new-host>/` with `configuration.nix`, `hardware.nix`, and (when used) `disko.nix`; `flake.nix` picks it up automatically.
 - **New system feature/module:** add a `.nix` file under `modules/system/` (it is auto-imported). Expose an option under `systemSettings.*` and enable it in the target host config.
-- **New user/Home Manager feature:** add a `.nix` file under `modules/user/` (auto-imported, except `default.nix`/`home.nix`). Expose an option under `userSettings.*` and enable it in the host's `home-manager.users.<name>.userSettings`.
+- **New user/Home Manager feature:** add a `.nix` file under `modules/user/` (it is auto-imported). Expose an option under `userSettings.*` and enable it in the host's `home-manager.users.<name>.userSettings`.
+- **Entrypoints:** keep module entrypoints outside scanned dirs (`modules/system-modules.nix`, `modules/user-modules.nix`, `modules/home.nix`) so they are not auto-imported as modules.
 - **Host-specific choices:** edit `hosts/<host>/configuration.nix` (and hardware/disko files as needed). Prefer toggling existing module options over ad-hoc config.
 - Follow existing patterns in nearby modules: small, self-contained modules; `lib.mkEnableOption`/`lib.mkOption`; `config = lib.mkIf cfg.enable { ... };`.
 

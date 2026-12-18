@@ -2,9 +2,8 @@
 { lib, ... }:
 
 {
-  imports = import ../../lib/import-dir.nix {
+  imports = import ../lib/import-dir.nix {
     inherit lib;
-    dir = ./.;
-    exclude = [ "default.nix" "home.nix" ];
+    dir = ./user;
   };
 }
