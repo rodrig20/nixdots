@@ -8,8 +8,6 @@ in
   options.systemSettings.desktop.enable = lib.mkEnableOption "desktop (Hyprland + GDM + portals)";
 
   config = lib.mkIf cfg.enable {
-    # Required by GDM
-    services.xserver.enable = true;
     services.displayManager = {
       gdm.enable = true;
       defaultSession = "hyprland";
