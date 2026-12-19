@@ -9,7 +9,7 @@ in
 
   config = lib.mkIf cfg.enable {
     # NOTE: dependency of the `fel/ocr` Noctalia plugin
-    # (see modules/user/packages/noctalia). Captures the slurp-selected
+    # (see modules/user/desktop/noctalia). Captures the slurp-selected
     # region for tesseract.
     home.packages = [ pkgs.grim ];
   };

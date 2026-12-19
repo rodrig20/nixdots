@@ -9,7 +9,7 @@ let
   # Password secrets are named per host (and per user), so no host name is
   # hardcoded here. Override the two name options if a host uses different names.
   passwordSecret = name: {
-    file = ../../secrets + "/${name}.age";
+    file = ../../../secrets + "/${name}.age";
     owner = "root";
     group = "root";
     mode = "0400";

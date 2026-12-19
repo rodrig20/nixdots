@@ -9,7 +9,7 @@ in
 
   config = lib.mkIf cfg.enable {
     # NOTE: dependency of the `oldirtty/color_picker` Noctalia plugin
-    # (see modules/user/packages/noctalia). The plugin's service shells out to
+    # (see modules/user/desktop/noctalia). The plugin's service shells out to
     # hyprpicker and copies the sampled colour to the clipboard.
     home.packages = [ pkgs.hyprpicker ];
   };

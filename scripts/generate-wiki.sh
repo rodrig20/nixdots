@@ -469,14 +469,31 @@ def render_module_page(title: str, base: str, source: str) -> None:
             entries.append((rel, opts, enables, packages))
         return entries
 
+    def section_entries(category: Path) -> list[tuple[str, list]]:
+        """Group a top-level category, splitting nested subdirs into their own sections."""
+        direct = collect(sorted(category.glob("*.nix")))
+        subdirs = sorted(p for p in category.iterdir() if p.is_dir())
+        if not subdirs:
+            return [(category.name, direct)] if direct else []
+        groups: list[tuple[str, list]] = []
+        if direct:
+            groups.append((category.name, direct))
+        for sub in subdirs:
+            entries = collect(nix_files(sub))
+            if entries:
+                groups.append((f"{category.name}/{sub.name}", entries))
+        if not groups:
+            entries = collect(nix_files(category))
+            if entries:
+                groups.append((category.name, entries))
+        return groups
+
     sections: list[tuple[str, list]] = []
     for category in categories:
-        entries = collect(nix_files(category))
-        if entries:
-            sections.append((category.name, entries))
+        sections.extend(section_entries(category))
     core = collect(root_files)
     if core:
-        sections.append(("Core", core))
+        sections.append(("core (root)", core))
 
     if len(sections) > 1:
         lines.extend(["## Contents", ""])

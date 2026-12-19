@@ -476,7 +476,7 @@ in
 
   config = lib.mkIf cfg.enable {
     age.secrets.openrouter-api-key = {
-      file = ../../../../secrets/openrouter-api-key.age;
+      file = ../../../secrets/openrouter-api-key.age;
       path = openrouterKeyFile;
     };
     programs.opencode = {
