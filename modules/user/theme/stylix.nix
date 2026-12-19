@@ -1,9 +1,9 @@
-# Stylix user theming from a fixed base16 scheme (shared, see lib/stylix-theme.nix).
+# Stylix user theming from a fixed base16 scheme (shared, see lib/nix/stylix-theme.nix).
 { config, pkgs, lib, inputs, ... }:
 
 let
   cfg = config.userSettings.stylix;
-  theme = import ../../../lib/stylix-theme.nix;
+  theme = import ../../../lib/nix/stylix-theme.nix;
 in
 {
   options.userSettings.stylix.enable = lib.mkEnableOption "Stylix theming (fixed palette)";

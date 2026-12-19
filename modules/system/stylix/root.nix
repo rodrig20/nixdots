@@ -2,7 +2,7 @@
 { config, lib, pkgs, ... }:
 
 let
-  theme = import ../../../lib/stylix-theme.nix;
+  theme = import ../../../lib/nix/stylix-theme.nix;
 in
 lib.mkIf config.systemSettings.stylix.enable {
   home-manager.users.root = { config, ... }: {

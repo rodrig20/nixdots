@@ -2,7 +2,7 @@
 { lib, ... }:
 
 {
-  imports = import ../lib/import-dir.nix {
+  imports = import ../lib/nix/import-dir.nix {
     inherit lib;
     dir = ./user;
   };

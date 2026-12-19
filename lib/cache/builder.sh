@@ -12,7 +12,8 @@
 set -euo pipefail
 
 # Repo root, derived from this file's location (used by every sourced part).
-NIXCACHE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+NIXCACHE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+CACHE_LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # ── Shared defaults ────────────────────────────────────────────────────
 
@@ -34,9 +35,9 @@ err()  { echo "!!! $*" >&2; }
 
 # ── Implementation ─────────────────────────────────────────────────────
 
-source "$NIXCACHE_ROOT/lib/cache/oci.sh"
-source "$NIXCACHE_ROOT/lib/cache/paths.sh"
-source "$NIXCACHE_ROOT/lib/cache/export.sh"
-source "$NIXCACHE_ROOT/lib/cache/index.sh"
-source "$NIXCACHE_ROOT/lib/cache/substituter.sh"
-source "$NIXCACHE_ROOT/lib/cache/pipeline.sh"
+source "$CACHE_LIB_DIR/oci.sh"
+source "$CACHE_LIB_DIR/paths.sh"
+source "$CACHE_LIB_DIR/export.sh"
+source "$CACHE_LIB_DIR/index.sh"
+source "$CACHE_LIB_DIR/substituter.sh"
+source "$CACHE_LIB_DIR/pipeline.sh"

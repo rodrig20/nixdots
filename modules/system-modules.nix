@@ -2,5 +2,5 @@
 { lib, ... }:
 
 {
-  imports = import ../lib/import-dir.nix { inherit lib; dir = ./system; };
+  imports = import ../lib/nix/import-dir.nix { inherit lib; dir = ./system; };
 }

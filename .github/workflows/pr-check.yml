@@ -32,7 +32,7 @@ jobs:
           # Without this the proxy would read upstream's cache instead of ours.
           NIXCACHE_REPO: ${{ github.repository }}
         run: |
-          source lib/cache-builder.sh
+          source lib/cache/builder.sh
           start_self_substituter
           echo "SELF_PROXY_PID=${SELF_PROXY_PID:-}" >> "$GITHUB_ENV"
 
@@ -48,4 +48,4 @@ jobs:
       # No-op if the proxy never started, keeps the runner tidy on failure too.
       - name: Stop cache proxy
         if: always()
-        run: source lib/cache-builder.sh && stop_self_substituter
+        run: source lib/cache/builder.sh && stop_self_substituter

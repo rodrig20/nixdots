@@ -50,7 +50,7 @@ jobs:
           # Without this the proxy would read upstream's cache instead of ours.
           NIXCACHE_REPO: ${{ github.repository }}
         run: |
-          source lib/cache-builder.sh
+          source lib/cache/builder.sh
           start_self_substituter
           echo "SELF_PROXY_PID=${SELF_PROXY_PID:-}" >> "$GITHUB_ENV"
 
@@ -245,7 +245,7 @@ jobs:
       # an earlier step failed (no-op if it never started).
       - name: Stop cache proxy
         if: always()
-        run: source lib/cache-builder.sh && stop_self_substituter
+        run: source lib/cache/builder.sh && stop_self_substituter
 
       # Publish only when the commit above actually pushed a change: with no
       # input bump the closure is unchanged and publish-cache.yml already ran
@@ -259,7 +259,7 @@ jobs:
           NIXCACHE_CONFIG_DIR: .
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          source lib/cache-builder.sh
+          source lib/cache/builder.sh
           full_pipeline
 
       # On failure, write a clear message plus the actual build error log

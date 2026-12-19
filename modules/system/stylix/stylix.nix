@@ -3,7 +3,7 @@
 
 let
   cfg = config.systemSettings.stylix;
-  theme = import ../../../lib/stylix-theme.nix;
+  theme = import ../../../lib/nix/stylix-theme.nix;
 in
 {
   options.systemSettings.stylix.enable = lib.mkEnableOption "Stylix system theming (GDM + overlays + root apps)";
@@ -11,7 +11,7 @@ in
   config = lib.mkIf cfg.enable {
     stylix = {
       enable = true;
-      # Shared palette, see lib/stylix-theme.nix.
+      # Shared palette, see lib/nix/stylix-theme.nix.
       base16Scheme = theme.scheme;
       polarity = theme.polarity;
       fonts = theme.fonts pkgs;

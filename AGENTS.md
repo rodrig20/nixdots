@@ -6,7 +6,7 @@ Quick orientation for new agent sessions in this repository.
 
 - Personal NixOS flake for multiple machines (`flake.nix`, `nixos-unstable`).
 - Hosts are auto-discovered: every directory under `hosts/` becomes a `nixosConfigurations.<name>` output.
-- Shared modules are auto-imported recursively from `modules/system/` and `modules/user/` via `lib/import-dir.nix` (every `.nix` file is imported; no filename exceptions).
+- Shared modules are auto-imported recursively from `modules/system/` and `modules/user/` via `lib/nix/import-dir.nix` (every `.nix` file is imported; no filename exceptions).
 
 ## Repo map
 
@@ -17,7 +17,7 @@ Quick orientation for new agent sessions in this repository.
 - `modules/system-modules.nix` / `modules/user-modules.nix` — entrypoints that import the scanned module trees.
 - `modules/home.nix` — Home Manager entrypoint for a user.
 - `config/` — static dotfiles/config symlinked into `~/.config` by modules.
-- `lib/import-dir.nix` — recursive `.nix` importer used by module trees (no special-case filenames).
+- `lib/nix/import-dir.nix` — recursive `.nix` importer used by module trees (no special-case filenames).
 - `scripts/` — maintenance/install scripts (notably `generate-wiki.sh`, `install-host.sh`).
 - `docs/` — documentation sources (wiki source of truth lives here / in Nix files).
 - `secrets/` + `agenix-rules.nix` — agenix-encrypted secrets and recipients.

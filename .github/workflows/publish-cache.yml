@@ -16,7 +16,7 @@ on:
       - "hosts/**"
       - "modules/**"
       - "config/**"
-      - "lib/cache-builder.sh"
+      - "lib/cache/builder.sh"
       - "lib/cache/**"
       - "proxy/**"
       - ".github/workflows/publish-cache.yml"
@@ -61,7 +61,7 @@ jobs:
           fi
 
       # The pipeline authenticates to GHCR itself through GITHUB_TOKEN
-      # (curl + OCI token exchange in lib/cache-builder.sh), no docker involved.
+      # (curl + OCI token exchange in lib/cache/builder.sh), no docker involved.
       # No `nix flake update` either: auto-update.yml already owns flake.lock,
       # running it twice per push would race on commits.
       - name: Build and publish cache
@@ -71,5 +71,5 @@ jobs:
           NIXCACHE_CONFIG_DIR: .
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          source lib/cache-builder.sh
+          source lib/cache/builder.sh
           full_pipeline

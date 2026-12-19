@@ -7,7 +7,7 @@
 start_self_substituter() {
     info "Starting self-substituter to reuse previously cached builds"
 
-    # NIXCACHE_ROOT is set by lib/cache-builder.sh when it sources us.
+    # NIXCACHE_ROOT is set by lib/cache/builder.sh when it sources us.
     local proxy_script
     proxy_script="${NIXCACHE_ROOT}/proxy/main.py"
     if [[ ! -f "$proxy_script" ]]; then

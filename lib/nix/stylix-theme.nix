@@ -1,7 +1,7 @@
 # Shared Stylix palette (scheme + polarity + accent) for system, user and root.
 rec {
   # Custom base16 scheme (see modules/user/theme/github-purple.yaml).
-  scheme = ../modules/user/theme/github-purple.yaml;
+  scheme = ../../modules/user/theme/github-purple.yaml;
 
   polarity = "dark";
 

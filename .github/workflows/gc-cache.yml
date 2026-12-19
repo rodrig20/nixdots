@@ -59,7 +59,7 @@ jobs:
           NIXCACHE_REPO: ${{ github.repository }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          source lib/cache-builder.sh
+          source lib/cache/builder.sh
           start_self_substituter
           echo "SELF_PROXY_PID=${SELF_PROXY_PID:-}" >> "$GITHUB_ENV"
 
@@ -72,7 +72,7 @@ jobs:
           NIXCACHE_CONFIG_DIR: .
         run: |
           set -euo pipefail
-          source lib/cache-builder.sh
+          source lib/cache/builder.sh
 
           RETENTION_DAYS="${{ github.event.inputs.retention_days || '30' }}"
           DRY_RUN="${{ github.event.inputs.dry_run || 'false' }}"
@@ -180,4 +180,4 @@ jobs:
       # No-op if the proxy never started, keeps the runner tidy on failure too.
       - name: Stop cache proxy
         if: always()
-        run: source lib/cache-builder.sh && stop_self_substituter
+        run: source lib/cache/builder.sh && stop_self_substituter
