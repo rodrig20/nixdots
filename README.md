@@ -36,9 +36,10 @@ The fresh install is manual and **DESTRUCTIVE**. Follow the [wiki Install page](
 | `docs/install.md` | Source for the wiki Install page |
 | `scripts/generate-wiki.sh` | Generates the wiki pages from this tree |
 | `secrets/`, `agenix-rules.nix` | agenix-encrypted secrets and their recipients |
-| `lib/`, `proxy/`, `templates/` | Module importer, binary cache pipeline/proxy, flake template |
+| `lib/nix/`, `lib/cache/` | Nix helpers (module importer, Stylix theme), binary cache pipeline |
+| `proxy/`, `templates/` | Cache proxy/server, flake template |
 
-Every file under `modules/*/packages/` is a self-contained module. Add the file, then toggle its option in the host config. No central registry needs updating.
+Every `.nix` file under `modules/system/` and `modules/user/` is auto-imported recursively. Add the file, then toggle its option in the host config. No central registry needs updating.
 
 ## Contributing to the docs
 

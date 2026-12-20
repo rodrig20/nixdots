@@ -64,12 +64,12 @@ State kept across reboots, by module:
 
 | Module | Persisted state |
 |---|---|
-| `impermanence.nix` (base) | `/etc/machine-id`, `/var/log`, `/var/lib/nixos`, `/var/lib/systemd/coredump` |
+| `storage/impermanence` | `/etc/machine-id`, `/var/log`, `/var/lib/nixos`, `/var/lib/systemd/coredump` |
 | `hardware` | `/var/lib/bluetooth` (paired devices) |
 | `networking` | `/etc/NetworkManager/system-connections`; SSH host keys only while `services.openssh.enable` |
 | `boot/secureboot` | `/var/lib/sbctl` (Secure Boot keys, needed to boot in user mode) |
-| `packages/ollama` | `/var/lib/ollama` (pulled models; static `ollama` user so systemd does not migrate the bind mount to `/var/lib/private/ollama`) |
-| `packages/virtualisation/libvirt` | `/var/lib/libvirt` (imperative VMs) |
+| `services/ollama` | `/var/lib/ollama` (pulled models; static `ollama` user so systemd does not migrate the bind mount to `/var/lib/private/ollama`) |
+| `virtualisation/libvirt` | `/var/lib/libvirt` (imperative VMs) |
 | `desktop` | `/var/lib/colord` only while `services.colord.enable` |
 
 The host enables both gates in `hosts/<host>/configuration.nix` and imports `./disko.nix`:
