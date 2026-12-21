@@ -21,7 +21,7 @@
                 remote to this path via a systemd user service on login.
                 null = remote only appears in rclone.conf (no auto-mount).
               '';
-              example = "/home/rodri/gdrive";
+              example = "/home/user/gdrive";
             };
 
             config = lib.mkOption {
@@ -117,7 +117,7 @@
         {
           gdrive = {
             enable = true;
-            mountPoint = "/home/rodri/gdrive";
+            mountPoint = "/home/user/gdrive";
           };
         }
       '';

@@ -7,7 +7,7 @@
 # Set either to "" to use the other alone.
 #
 # One-time setup (faces/keyring are not created by Nix):
-#   1. sudo nixos-rebuild switch --flake /home/rodri/nixdots#<host>
+#   1. sudo nixos-rebuild switch --flake .#<host>
 #   2. gaze enroll
 #   3. sudo gaze keyring
 #

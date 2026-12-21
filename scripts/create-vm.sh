@@ -46,7 +46,7 @@ Options:
                           stay in that disk, never in the host files. Files stay
                           files; directories keep their contents. Default tag:
                           basename(path). Example:
-                            --share /home/rodri/nixdots:nixdots
+                            --share ~/nixdots:nixdots
   --share-size <MiB>      Size of the writable share disk (default: 1024).
                           Only used when the disk is first created.
   --print-xml             Print the generated persistent domain XML and exit

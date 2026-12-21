@@ -166,7 +166,7 @@
           value = nixpkgs.lib.nixosSystem {
             inherit system;
 
-            specialArgs = { inputs = patchedInputs; };
+            specialArgs = { inputs = patchedInputs; inherit self; };
 
             modules = [
               (./hosts + "/${host}" + "/configuration.nix")

@@ -1,5 +1,5 @@
 # NixYo host configuration.
-{ config, pkgs, lib, ... }:
+{ config, pkgs, lib, self, ... }:
 
 {
   imports = [
@@ -34,7 +34,7 @@
     nixcache.enable = true;
     nh = {
       enable = true;
-      flake = "/home/rodri/nixdots";
+      flake = self.outPath;
       clean.enable = true;
     };
     vim.enable = true;
