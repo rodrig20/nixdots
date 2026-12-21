@@ -16,9 +16,7 @@ on:
       - "hosts/**"
       - "modules/**"
       - "config/**"
-      - "lib/cache/builder.sh"
       - "lib/cache/**"
-      - "proxy/**"
       - ".github/workflows/publish-cache.yml"
   workflow_dispatch:
 

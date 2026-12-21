@@ -55,6 +55,7 @@
 
     nix-cachyos-kernel = {
       url = "github:xddxdd/nix-cachyos-kernel/release";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     # GHCR-backed binary cache, pinned to the rev lib/cache/ and proxy/ came from.

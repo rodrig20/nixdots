@@ -29,6 +29,7 @@ PAGES = [
     "Hardware.md",
     "Development.md",
 ]
+WRITTEN_PAGES: list[str] = []
 
 KEYWORDS = {
     "if", "then", "else", "with", "or", "let", "in", "inherit", "rec", "assert",
@@ -140,13 +141,78 @@ def one_line(value: str) -> str:
     return re.sub(r"\s*\n\s*", " ", value).strip()
 
 
+def wiki_files(directory: str) -> list[Path]:
+    """Source files worth documenting; skip local build/cache artifacts."""
+    base = root / directory
+    if not base.is_dir():
+        return []
+    skip_dirs = {"__pycache__", ".git", ".direnv"}
+    files = []
+    for path in sorted(base.rglob("*")):
+        if not path.is_file():
+            continue
+        if any(part in skip_dirs for part in path.relative_to(base).parts):
+            continue
+        if path.name.endswith((".pyc", ".pyo", ".bak")) or path.name.startswith("result"):
+            continue
+        files.append(path)
+    return files
+
+
+def mask_nix(text: str) -> str:
+    """Blank out Nix strings and comments, preserving length and newlines.
+
+    Shared by depth_at and brace_block so both count only real code braces.
+    """
+    masked = list(text)
+    i = 0
+    while i < len(text):
+        if text[i : i + 2] == "''":
+            end = i + 2
+            while end < len(text):
+                if text[end : end + 2] == "''" and text[end + 2 : end + 3] != "$":
+                    break
+                end += 1
+            stop = min(end + 2, len(text))
+            for j in range(i, stop):
+                if masked[j] != "\n":
+                    masked[j] = " "
+            i = stop
+            continue
+        if text[i] == '"':
+            end = i + 1
+            while end < len(text):
+                if text[end] == "\\":
+                    end += 2
+                    continue
+                if text[end] == '"':
+                    end += 1
+                    break
+                end += 1
+            for j in range(i, min(end, len(text))):
+                if masked[j] != "\n":
+                    masked[j] = " "
+            i = end
+            continue
+        if text[i] == "#":
+            end = text.find("\n", i)
+            end = len(text) if end == -1 else end
+            for j in range(i, end):
+                masked[j] = " "
+            i = end
+            continue
+        i += 1
+    return "".join(masked)
+
+
 def brace_block(src: str, start: int) -> str:
-    """Return the contents of the {...} starting at `start`."""
+    """Return the contents of the {...} starting at `start` (code braces only)."""
+    masked = mask_nix(src)
     depth = 0
     for i in range(start, len(src)):
-        if src[i] == "{":
+        if masked[i] == "{":
             depth += 1
-        elif src[i] == "}":
+        elif masked[i] == "}":
             depth -= 1
             if depth == 0:
                 return src[start + 1 : i]
@@ -206,37 +272,11 @@ def flake_inputs() -> list[tuple[str, str, str]]:
 def depth_at(text: str, pos: int) -> int:
     """Brace depth at `pos`, ignoring braces inside strings and comments."""
     depth = 0
-    i = 0
-    while i < pos:
-        char = text[i]
-        if text[i : i + 2] == "''":
-            end = i + 2
-            while end < len(text):
-                if text[end : end + 2] == "''" and text[end + 2 : end + 3] != "$":
-                    break
-                end += 1
-            i = end + 2 if end < len(text) else len(text)
-            continue
-        if char == '"':
-            i += 1
-            while i < len(text):
-                if text[i] == "\\":
-                    i += 2
-                    continue
-                if text[i] == '"':
-                    i += 1
-                    break
-                i += 1
-            continue
-        if char == "#":
-            end = text.find("\n", i)
-            i = end if end != -1 else len(text)
-            continue
+    for char in mask_nix(text)[:pos]:
         if char in "{[(":
             depth += 1
         elif char in "}])":
             depth -= 1
-        i += 1
     return depth
 
 
@@ -425,6 +465,7 @@ def write_page(name: str, lines: list[str]) -> None:
         ["", "_Generated automatically by `scripts/generate-wiki.sh`; do not edit manually._"]
     )
     (out / name).write_text("\n".join(body).rstrip() + "\n")
+    WRITTEN_PAGES.append(name)
 
 
 def enrich_option(desc: str, comment: str) -> str:
@@ -690,7 +731,7 @@ def render_development() -> None:
         "## Templates",
         "",
     ]
-    for path in sorted((root / "templates").rglob("*")) if (root / "templates").is_dir() else []:
+    for path in wiki_files("templates"):
         if not path.is_file():
             continue
         rel = path.relative_to(root).as_posix()
@@ -702,7 +743,7 @@ def render_development() -> None:
         ("Binary cache proxy", "proxy"),
     ]:
         lines.extend(["", f"## {heading}", ""])
-        for path in sorted((root / directory).rglob("*")) if (root / directory).is_dir() else []:
+        for path in wiki_files(directory):
             if not path.is_file():
                 continue
             rel = path.relative_to(root).as_posix()
@@ -745,5 +786,5 @@ render_module_page("User Modules", "modules/user", "modules/user")
 render_hardware()
 render_development()
 
-print(f"Generated {len(PAGES)} wiki pages in {out}")
+print(f"Generated {len(WRITTEN_PAGES)} wiki pages in {out}: {', '.join(WRITTEN_PAGES)}")
 PY
