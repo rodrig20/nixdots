@@ -350,6 +350,7 @@ DISK_DIR=$(dirname "$DISK_PATH")
 
 PEN_LABEL="${HOST^^}-SHARES"
 (( ${#PEN_LABEL} <= 16 )) || die "ext4 label is limited to 16 characters: $PEN_LABEL"
+PEN_MOUNT="${TMPDIR:-/tmp}/$PEN_LABEL"
 
 SHARE_DISK_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/nixdots"
 SHARE_DISK="$SHARE_DISK_DIR/${NAME}-shares.img"
@@ -477,8 +478,8 @@ Next step:
   Open the VM with: virsh -c $CONNECT console $NAME
   or in Virtual Machine Manager.
 
-  mkdir -p /tmp/$PEN_LABEL
-  mount /dev/disk/by-label/$PEN_LABEL /tmp/$PEN_LABEL
+  mkdir -p "$PEN_MOUNT"
+  mount /dev/disk/by-label/$PEN_LABEL "$PEN_MOUNT"
 
   Shared paths:
 EOF
@@ -486,7 +487,7 @@ EOF
 if (( ${#SHARE_TAGS[@]} > 0 )); then
   for tag in "${SHARE_TAGS[@]}"; do
     cat <<EOF
-  /tmp/$PEN_LABEL/$tag
+  "$PEN_MOUNT/$tag"
 EOF
   done
 else

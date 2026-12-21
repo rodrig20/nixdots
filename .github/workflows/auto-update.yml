@@ -67,15 +67,13 @@ jobs:
       - name: Build (after flake update)
         id: build1
         run: |
-          : > "$RUNNER_TEMP/out-paths.txt"
           : > "$RUNNER_TEMP/build1.log"
           for host in hosts/*/; do
             host="$(basename "$host")"
             echo "building nixosConfigurations.$host"
-            # stdout (out paths) -> out-paths.txt, stderr (build log) -> build1.log
+            # stderr -> build1.log (failure summary); stdout -> step log.
             nix build ".#nixosConfigurations.${host}.config.system.build.toplevel" \
               --no-link --print-out-paths --accept-flake-config \
-              >> "$RUNNER_TEMP/out-paths.txt" \
               2> >(tee -a "$RUNNER_TEMP/build1.log" >&2)
           done
 
@@ -141,15 +139,13 @@ jobs:
       - name: Build (after bump)
         id: build2
         run: |
-          : > "$RUNNER_TEMP/out-paths.txt"
           : > "$RUNNER_TEMP/build2.log"
           for host in hosts/*/; do
             host="$(basename "$host")"
             echo "building nixosConfigurations.$host"
-            # stdout (out paths) -> out-paths.txt, stderr (build log) -> build2.log
+            # stderr -> build2.log (failure summary); stdout -> step log.
             nix build ".#nixosConfigurations.${host}.config.system.build.toplevel" \
               --no-link --print-out-paths --accept-flake-config \
-              >> "$RUNNER_TEMP/out-paths.txt" \
               2> >(tee -a "$RUNNER_TEMP/build2.log" >&2)
           done
 

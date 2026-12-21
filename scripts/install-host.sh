@@ -127,7 +127,7 @@ if [[ "$VM" == "1" ]]; then
   info "--vm: preparing a VM-tuned copy (original checkout stays untouched)"
 
   ORIG_FLAKE="$FLAKE"
-  VM_TMP=$(mktemp -d /tmp/nixdots-vm.XXXXXX)
+  VM_TMP=$(mktemp -d "${TMPDIR:-/tmp}/nixdots-vm.XXXXXX")
   FLAKE="$VM_TMP"
 
   # A flake inside a git repo only sees tracked files, so drop .git in the
@@ -227,8 +227,12 @@ if [[ "$MEASURED_BOOT" == "true" && "$TPM2" != "true" ]]; then
 fi
 
 # Safety checks
-if ! grep -q 'fileSystems."/home".neededForBoot = true;' "$FLAKE/hosts/${HOST}/configuration.nix"; then
-  die "hosts/${HOST}/configuration.nix is missing fileSystems.\"/home\".neededForBoot = true;"
+# Evaluate the real value: formatting/modules vary and regex dots are wildcards.
+needed=$(nix_eval --json --impure --expr \
+  "(builtins.getFlake \"${FLAKE}\").nixosConfigurations.\"${HOST}\".config.fileSystems.\"/home\".neededForBoot" \
+  2>/dev/null || true)
+if [[ "$needed" != "true" ]]; then
+  die "nixosConfigurations.${HOST} evaluates fileSystems.\"/home\".neededForBoot to '${needed:-<eval failed>}' (expected true); agenix needs /home in the initrd"
 fi
 
 if [[ "$LUKS" == "true" ]]; then
@@ -237,7 +241,7 @@ if [[ "$LUKS" == "true" ]]; then
   else
     info "LUKS is enabled for $HOST. Enter the LUKS passphrase."
     PASS=$(ask_secret_twice "LUKS passphrase")
-    TMP_LUKS_KEY=$(mktemp /tmp/luks-pass.XXXXXX)
+    TMP_LUKS_KEY=$(mktemp "${TMPDIR:-/tmp}/luks-pass.XXXXXX")
     chmod 0600 "$TMP_LUKS_KEY"
     printf '%s' "$PASS" > "$TMP_LUKS_KEY"
     unset PASS
