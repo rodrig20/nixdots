@@ -17,7 +17,7 @@ Options:
   --luks <file>           File containing the LUKS passphrase.
                           If omitted and the host uses LUKS, you will be prompted
                           to type the passphrase twice.
-  --ssh-key <path>        Path to the agenix SSH private key.
+  --identity <path>       Path to the agenix identity file (age-keygen output).
                           If omitted, you will be prompted for the path.
   --yes                   Skip the destructive confirmation prompt
   --vm                    Install <host> as a QEMU/KVM guest: adds virtio
@@ -71,7 +71,7 @@ HOST=""
 DISK=""
 FLAKE=""
 LUKS_FILE=""
-SSH_KEY=""
+IDENTITY_SRC=""
 CONFIRM=0
 VM=0
 TMP_LUKS_KEY=""
@@ -83,7 +83,7 @@ while [[ $# -gt 0 ]]; do
     --disk) DISK=${2:?}; shift 2 ;;
     --flake) FLAKE=${2:?}; shift 2 ;;
     --luks) LUKS_FILE=${2:?}; shift 2 ;;
-    --ssh-key) SSH_KEY=${2:?}; shift 2 ;;
+    --identity) IDENTITY_SRC=${2:?}; shift 2 ;;
     --yes) CONFIRM=1; shift ;;
     --vm) VM=1; shift ;;
     -h|--help) usage; exit 0 ;;
@@ -189,11 +189,11 @@ fi
 [[ -e "$DISK" ]] || die "disk not found: $DISK"
 [[ -b "$DISK" ]] || die "disk is not a block device: $DISK"
 
-if [[ -z "$SSH_KEY" ]]; then
-  SSH_KEY=$(ask "Path to agenix SSH private key: ")
+if [[ -z "$IDENTITY_SRC" ]]; then
+  IDENTITY_SRC=$(ask "Path to agenix identity file: ")
 fi
-[[ -n "$SSH_KEY" ]] || die "SSH key path is required"
-[[ -r "$SSH_KEY" ]] || die "SSH key not readable: $SSH_KEY"
+[[ -n "$IDENTITY_SRC" ]] || die "identity path is required"
+[[ -r "$IDENTITY_SRC" ]] || die "identity file not readable: $IDENTITY_SRC"
 
 info "Evaluating host settings for $HOST"
 LUKS=$(nix_eval --json "${FLAKE}#nixosConfigurations.${HOST}.config.systemSettings.disko.luks.enable")
@@ -270,8 +270,8 @@ if [[ "$CONFIRM" != "1" ]]; then
   echo "  tpm2:       $TPM2" >&2
   echo "  secureboot: $SECUREBOOT" >&2
   echo "  measured:   $MEASURED_BOOT" >&2
-  echo "  ssh key:    $SSH_KEY" >&2
-  echo "  identity:   $IDENTITY" >&2
+  echo "  identity:   $IDENTITY_SRC" >&2
+  echo "  installed:  $IDENTITY" >&2
   echo "  pki bundle: $PKI_BUNDLE" >&2
   echo >&2
   answer=$(ask "Type the host name '$HOST' to continue: ")
@@ -304,12 +304,10 @@ disko "${DISKO_ARGS[@]}" "$FLAKE/hosts/${HOST}/disko.nix"
 info "Staging agenix identity in target"
 install -d -m 0755 -o 1000 -g 100 "$M/home/${USERNAME}"
 install -d -m 0700 -o 1000 -g 100 "$M$(dirname "$IDENTITY")"
-install -m 0600 -o 1000 -g 100 "$SSH_KEY" "$M$IDENTITY"
-# Also keep a copy at the conventional home path for manual recovery/tools.
-if [[ "$M$IDENTITY" != "$M/home/${USERNAME}/.ssh/id_ed25519_agenix" ]]; then
-  install -d -m 0700 -o 1000 -g 100 "$M/home/${USERNAME}/.ssh"
-  install -m 0600 -o 1000 -g 100 "$SSH_KEY" "$M/home/${USERNAME}/.ssh/id_ed25519_agenix"
-fi
+install -m 0600 -o 1000 -g 100 "$IDENTITY_SRC" "$M$IDENTITY"
+# Ensure Home Manager can create ~/.config/* at activation time.
+chown -R 1000:100 "$M/home/${USERNAME}"
+chmod 755 "$M/home/${USERNAME}"
 
 info "Copying repository to target"
 install -d -m 0755 -o 1000 -g 100 "$M/home/${USERNAME}/nixdots"

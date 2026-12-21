@@ -1,4 +1,4 @@
-# Agenix settings: SSH identity used to decrypt .age secrets via Home Manager,
+# Agenix settings: age identity used to decrypt .age secrets via Home Manager,
 # plus the per-host password hashes consumed by sysusers.
 { config, lib, inputs, ... }:
 
@@ -21,12 +21,12 @@ in
 
     identityPath = lib.mkOption {
       type = lib.types.str;
-      default = "/home/${user}/.ssh/id_ed25519_agenix";
+      default = "/home/${user}/.config/agenix/identity.txt";
       description = ''
-        SSH private key used to decrypt .age files.
+        age identity file used to decrypt .age files.
         The matching public key must be a recipient in agenix-rules.nix (repo root).
       '';
-      example = "/home/user/.ssh/id_ed25519";
+      example = "/home/user/.config/agenix/identity.txt";
     };
 
     rootPasswordSecretName = lib.mkOption {
@@ -53,6 +53,10 @@ in
   imports = [ inputs.agenix.nixosModules.default ];
 
   config = lib.mkIf cfg.enable {
+    environment.variables.AGE_PQC_REQUIRED = "YES";
+    systemd.managerEnvironment.AGE_PQC_REQUIRED = "YES";
+    systemd.user.settings.Manager.Environment = [ "AGE_PQC_REQUIRED=YES" ];
+
     home-manager.users.${user}.age.identityPaths = lib.mkForce [ cfg.identityPath ];
 
     age = {

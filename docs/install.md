@@ -128,7 +128,7 @@ sudo systemd-cryptenroll --wipe-slot=tpm2 --tpm2-device=auto \
 | `secrets/<host>-root-password.age` | `users.users.root.hashedPasswordFile` | `age` |
 | `secrets/<host>-<user>-password.age` | `users.users.<user>.hashedPasswordFile` | `age` |
 
-`agenix-rules.nix` discovers every existing `secrets/*.age`, so a new host only needs its two `.age` files; no rule edit is required. All secrets use the same `~/.ssh/id_ed25519_agenix` key. To change a password:
+`agenix-rules.nix` discovers every existing `secrets/*.age`, so a new host only needs its two `.age` files; no rule edit is required. All secrets use the same agenix identity file. To change a password:
 
 ```bash
 openssl passwd -6
@@ -136,7 +136,7 @@ echo '<hash>' | nix run github:ryantm/agenix -- -e secrets/<host>-root-password.
 echo '<hash>' | nix run github:ryantm/agenix -- -e secrets/<host>-<user>-password.age
 ```
 
-`passwd` alone is not enough because `/etc/shadow` is wiped on every boot. During the manual install, the agenix key is staged at `/home/<user>/.ssh/id_ed25519_agenix` before `nixos-install`, and `/home` stays mounted in the initrd (`neededForBoot = true`). That lets agenix decrypt the secrets during activation and `users` write the hashes in the same run. The install uses `--no-root-password`, so no password is asked afterwards.
+`passwd` alone is not enough because `/etc/shadow` is wiped on every boot. During the manual install, the agenix identity file is staged at `$IDENTITY` (from `--identity`) before `nixos-install`, and `/home` stays mounted in the initrd (`neededForBoot = true`). That lets agenix decrypt the secrets during activation and `users` write the hashes in the same run. The install uses `--no-root-password`, so no password is asked afterwards.
 
 ## Fresh install
 
@@ -145,7 +145,7 @@ Installation is **DESTRUCTIVE**. The supported path is `scripts/install-host.sh`
 ### 0. Prepare
 
 1. Back up the target disk.
-2. Prepare a NixOS installer USB and a second USB (or data partition) with this repo (`nixdots/`), `id_ed25519_agenix`, and, if the host uses LUKS, a file with the LUKS passphrase.
+2. Prepare a NixOS installer USB and a second USB (or data partition) with this repo (`nixdots/`), your agenix identity file, and, if the host uses LUKS, a file with the LUKS passphrase.
 3. If the host uses Secure Boot, boot the installer in UEFI **Setup Mode** (keys cleared). The installer must not already contain `/var/lib/sbctl/keys`.
 4. Note the target disk (`/dev/disk/by-id/...`).
 
@@ -162,7 +162,7 @@ sudo nix --extra-experimental-features "nix-command flakes" run \
   path:/run/media/keys/nixdots#install -- \
   --host <host> \
   --disk /dev/disk/by-id/<id-do-nvme> \
-  --ssh-key /run/media/keys/id_ed25519_agenix \
+  --identity /run/media/keys/agenix-identity.txt \
   --luks /run/media/keys/luks.key
 ```
 
@@ -198,7 +198,7 @@ On the first boot, the disko `root` subvolume moves to `old_roots/` and a fresh 
 ./scripts/create-vm.sh --host <host> \
   --iso /path/to/nixos-installer.iso \
   --share /path/to/nixdots:nixdots \
-  --share /path/to/id_ed25519_agenix:agenix-key
+  --share /path/to/agenix-identity.txt:agenix-key
 ```
 
 Notes:
