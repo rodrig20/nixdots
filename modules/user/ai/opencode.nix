@@ -376,10 +376,10 @@ let
     '';
   };
 
-  # Stable symlink created by agenix at activation. The decrypted key stays in
-  # $XDG_RUNTIME_DIR. OpenCode reads it from here at runtime via {file:...}.
-  # No plaintext key ever enters the Nix store (or the published cache).
+  # Stable symlinks created by agenix at activation. The decrypted keys stay in
+  # $XDG_RUNTIME_DIR. OpenCode reads them at runtime via {file:...}.
   openrouterKeyFile = "${config.xdg.configHome}/opencode/openrouter-api-key";
+  geminiKeyFile = "${config.xdg.configHome}/opencode/gemini-api-key";
 in
 {
   options.userSettings.programs.opencode = {
@@ -397,6 +397,16 @@ in
         the key itself is never written to the Home Manager config (and never
         ends up in the Nix store / published cache). Defaults to the stable
         symlink created by agenix for `secrets/openrouter-api-key.age`.
+      '';
+    };
+
+    geminiApiKeyFile = lib.mkOption {
+      type = lib.types.str;
+      default = geminiKeyFile;
+      description = ''
+        Absolute path to a file containing the Google Gemini API key.
+        OpenCode reads this file at runtime via `{file:...}` substitution.
+        Defaults to the symlink created by agenix for `secrets/gemini-api-key.age`.
       '';
     };
 
@@ -479,6 +489,10 @@ in
       file = ../../../secrets/openrouter-api-key.age;
       path = openrouterKeyFile;
     };
+    age.secrets.gemini-api-key = {
+      file = ../../../secrets/gemini-api-key.age;
+      path = geminiKeyFile;
+    };
     programs.opencode = {
       enable = true;
       extraPackages = [ pkgs.git ] ++ cfg.extraPackages;
@@ -495,6 +509,12 @@ in
               options = {
                 baseURL = "https://openrouter.ai/api/v1";
                 apiKey = "{file:${cfg.openrouterApiKeyFile}}";
+              };
+            };
+            google = {
+              name = "Google";
+              options = {
+                apiKey = "{file:${cfg.geminiApiKeyFile}}";
               };
             };
           };
