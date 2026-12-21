@@ -17,6 +17,7 @@ in
     networking.usePredictableInterfaceNames = false;
 
     networking.networkmanager.enable = true;
+    networking.firewall.enable = true;
 
     # Impermanence: Wi-Fi/Ethernet connections are created by hand (nmcli/GUI),
     # so they must survive the ephemeral root. Host keys are only persisted

@@ -50,6 +50,8 @@ in
         description = "Users allowed to log in via SSH. Empty list disables the AllowUsers restriction.";
       };
 
+      fail2ban.enable = lib.mkEnableOption "fail2ban protection for the SSH server";
+
       extraSettings = lib.mkOption {
         type = lib.types.attrs;
         default = { };
@@ -94,6 +96,22 @@ in
           })
           cfg.server.extraSettings
         ];
+      };
+
+      services.fail2ban = lib.mkIf cfg.server.fail2ban.enable {
+        enable = true;
+        maxretry = 5;
+        bantime = "10m";
+        bantime-increment = {
+          enable = true;
+          maxtime = "24h";
+          factor = "4";
+        };
+        jails.sshd.settings = {
+          enabled = true;
+          port = toString cfg.server.port;
+          mode = "aggressive";
+        };
       };
 
       # Host keys are persisted by modules/system/networking/networking.nix when
