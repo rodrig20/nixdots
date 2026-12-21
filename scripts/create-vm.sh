@@ -121,6 +121,7 @@ stage_shares() {
     tag=${tag:-$base}
 
     [[ "$tag" =~ ^[A-Za-z0-9._-]+$ ]] || die "invalid --share tag '$tag' in '$spec'"
+    [[ "$tag" != "." && "$tag" != ".." ]] || die "invalid --share tag '$tag' in '$spec'"
     [[ -z "${seen[$tag]:-}" ]] || die "duplicate --share tag '$tag'"
     seen[$tag]=1
     SHARE_TAGS+=("$tag")
@@ -223,14 +224,18 @@ esac
 case "$DISK_SIZE" in
   ''|*[!0-9]*) die "--disk-size must be an integer number of GiB" ;;
 esac
+DISK_SIZE=$((10#$DISK_SIZE))
 case "$SHARE_SIZE" in
   ''|*[!0-9]*) die "--share-size must be an integer number of MiB" ;;
 esac
+# Bash arithmetic treats leading zeros as octal; force base 10 for user input.
+SHARE_SIZE=$((10#$SHARE_SIZE))
 (( SHARE_SIZE >= 16 )) || die "--share-size must be at least 16 MiB"
 if [[ -n "$RAM" ]]; then
   case "$RAM" in
     ''|*[!0-9]*) die "--ram must be an integer number of MiB" ;;
   esac
+  RAM=$((10#$RAM))
   (( RAM > 0 )) || die "--ram must be greater than zero"
 else
   HOST_RAM_MIB=$(awk '/^MemTotal:/ { printf "%d", $2 / 1024 }' /proc/meminfo)
@@ -243,6 +248,7 @@ if [[ -n "$VCPUS" ]]; then
   case "$VCPUS" in
     ''|*[!0-9]*) die "--vcpus must be an integer" ;;
   esac
+  VCPUS=$((10#$VCPUS))
   (( VCPUS > 0 )) || die "--vcpus must be greater than zero"
 else
   HOST_VCPUS=$(getconf _NPROCESSORS_ONLN 2>/dev/null || nproc)

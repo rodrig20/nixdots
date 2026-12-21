@@ -176,7 +176,7 @@ fi
 
 # Ensure disko can find <nixpkgs> via NIX_PATH, even inside the installer ISO
 # where the nix search path is not configured by default.
-NIX_PATH="nixpkgs=$(nix eval --raw --impure --expr "(builtins.getFlake \"${FLAKE}\").inputs.nixpkgs.outPath")"
+NIX_PATH="nixpkgs=$(nix_eval --raw --impure --expr "(builtins.getFlake \"${FLAKE}\").inputs.nixpkgs.outPath")"
 export NIX_PATH
 
 if [[ -z "$DISK" ]]; then
@@ -328,9 +328,10 @@ nixos-install --flake "$FLAKE#${HOST}" --no-root-password
 info "Verifying password hashes in target /etc/shadow"
 SHADOW_OK=1
 for user in "$USERNAME" root; do
-  line=$(awk -F: -v u="$user" '$1==u {print $1, substr($2,1,3), length($2)}' "$M/etc/shadow" || true)
-  echo "  $line" >&2
-  if [[ -z "$line" ]] || echo "$line" | grep -qE ' (^| )! 1$| (^| )\* 1$'; then
+  hash=$(awk -F: -v u="$user" '$1==u {print $2; exit}' "$M/etc/shadow" || true)
+  printf '  %s: %.3s... (%d chars)\n' "$user" "$hash" "${#hash}" >&2
+  # A real hash starts with `$`; `!`/`*` prefixes (or an empty field) mean locked.
+  if [[ -z "$hash" || "$hash" == "!"* || "$hash" == "*"* ]]; then
     SHADOW_OK=0
   fi
 done
