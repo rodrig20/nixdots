@@ -23,8 +23,10 @@ permissions:
   contents: read
   packages: write
 
+# Shares a group with publish-cache/auto-update: all three read-modify-write
+# the GHCR cache-index tag, so serialising them avoids lost index entries.
 concurrency:
-  group: gc-cache
+  group: nixdots-cache
   cancel-in-progress: false
 
 jobs:
@@ -54,10 +56,11 @@ jobs:
 
       # Reuse previously published cache entries so building the current closure
       # doesn't rebuild paths that are already cached (GC only needs the live set).
+      # The GHCR package is public, so the proxy pulls anonymously. The token
+      # below is only for the GC step's manifest deletions (packages: write).
       - name: Start cache proxy
         env:
           NIXCACHE_REPO: ${{ github.repository }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           source lib/cache/builder.sh
           start_self_substituter

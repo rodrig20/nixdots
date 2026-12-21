@@ -22,6 +22,12 @@ on:
 permissions:
   contents: write
 
+# Serialise runs: two pushes to main in quick succession would otherwise race
+# to commit and push the wiki repo, and the second push fails non-fast-forward.
+concurrency:
+  group: update-wiki
+  cancel-in-progress: false
+
 jobs:
   wiki:
     runs-on: ubuntu-latest

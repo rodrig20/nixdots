@@ -25,8 +25,9 @@ jobs:
       - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
 
       # Reuse what publish-cache.yml already uploaded instead of rebuilding it.
-      # Same mechanism as auto-update.yml, a missing cache falls through to
-      # cache.nixos.org as before, so a PR never fails here.
+      # Same as auto-update.yml: the GHCR package is public, so the proxy pulls
+      # anonymously; a missing cache falls through to cache.nixos.org, so a PR
+      # never fails here.
       - name: Start cache proxy
         env:
           # Without this the proxy would read upstream's cache instead of ours.

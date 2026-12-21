@@ -14,8 +14,10 @@ permissions:
   contents: write
   packages: write
 
+# Shares a group with publish-cache/gc-cache: all three read-modify-write the
+# GHCR cache-index tag, so serialising them avoids lost index entries.
 concurrency:
-  group: auto-update
+  group: nixdots-cache
   cancel-in-progress: false
 
 jobs:
@@ -43,8 +45,8 @@ jobs:
           fi
 
       # Reuse what publish-cache.yml already uploaded instead of rebuilding it.
-      # The proxy reads the public package anonymously, a missing cache just
-      # falls through to cache.nixos.org as before.
+      # The GHCR package is public, so the proxy pulls anonymously (no token);
+      # a missing cache just falls through to cache.nixos.org as before.
       - name: Start cache proxy
         env:
           # Without this the proxy would read upstream's cache instead of ours.

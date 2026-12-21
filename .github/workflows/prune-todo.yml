@@ -23,6 +23,13 @@ jobs:
         with:
           persist-credentials: false
 
+      # persist-credentials: false keeps the token out of .git/config; restore
+      # it via the gh credential helper so the push below can authenticate.
+      - name: Configure git authentication
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh auth setup-git
+
       - name: Remove completed items
         run: |
           if [ ! -f TODO.md ]; then

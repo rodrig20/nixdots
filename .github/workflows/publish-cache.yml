@@ -26,8 +26,10 @@ permissions:
   contents: read
   packages: write
 
+# Shares a group with auto-update/gc-cache: all three read-modify-write the
+# GHCR cache-index tag, so serialising them avoids lost index entries.
 concurrency:
-  group: publish-cache
+  group: nixdots-cache
   cancel-in-progress: false
 
 jobs:
