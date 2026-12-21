@@ -55,18 +55,22 @@ build_outputs() {
     for ref in "${refs[@]}"; do
         info "Building $ref"
         local json_file
+        local err_file
         json_file=$(mktemp)
-        nix build "$ref" --no-link --accept-flake-config --json > "$json_file" 2>&2 || {
-            err "Failed to build $ref"
-            rm -f "$json_file"
+        err_file=$(mktemp)
+        # Keep stderr out of the JSON we parse below, but retain it so a
+        # failed build (or a failed parse) reports the actual Nix error.
+        if ! nix build "$ref" --no-link --accept-flake-config --json > "$json_file" 2> "$err_file"; then
+            err "Failed to build $ref: $(cat "$err_file")"
+            rm -f "$json_file" "$err_file"
             return 1
-        }
+        fi
         local paths
         paths=$(grep -o '\[.*\]' "$json_file" | jq -r '.[].outputs | to_entries[].value' 2>/dev/null) || {
-            err "JSON parse failed, falling back to nix path-info"
+            err "JSON parse failed for $ref, falling back to nix path-info: $(cat "$err_file")"
             paths=$(nix path-info "$ref" 2>/dev/null)
         }
-        rm -f "$json_file"
+        rm -f "$json_file" "$err_file"
         all_paths+=($paths)
     done
     printf '%s\n' "${all_paths[@]}"

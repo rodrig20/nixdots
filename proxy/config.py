@@ -4,7 +4,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-REPO = os.environ.get("NIXCACHE_REPO", "cmspam/mynixcache-oci")
+# Keep in sync with lib/cache/builder.sh and modules/system/nix/nixcache.nix.
+REPO = os.environ.get("NIXCACHE_REPO", "rodrig20/nixdots")
 REGISTRY = os.environ.get("NIXCACHE_REGISTRY", "ghcr.io")
 PORT = int(os.environ.get("NIXCACHE_PORT", "37515"))
 LISTEN_ADDR = os.environ.get("NIXCACHE_LISTEN", "127.0.0.1")

@@ -17,7 +17,10 @@ CACHE_LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # ── Shared defaults ────────────────────────────────────────────────────
 
-: "${NIXCACHE_REPO:=cmspam/nixcache-oci}"
+# Keep this in sync with proxy/config.py and modules/system/nix/nixcache.nix:
+# all three describe the same public GHCR package (the cmspam input above is
+# only the upstream the tooling was split from, not where our NARs are stored).
+: "${NIXCACHE_REPO:=rodrig20/nixdots}"
 : "${NIXCACHE_REGISTRY:=ghcr.io}"
 : "${NIXCACHE_SIGNING_KEY_FILE:=}"
 : "${NIXCACHE_WORK_DIR:=$(mktemp -d)}"

@@ -2,10 +2,17 @@
 
 # ── OCI registry helpers ──────────────────────────────────────────────
 
-# Get a GHCR auth token via OCI token exchange
+# Get a GHCR auth token via OCI token exchange.
+# Tokens expire (~1h) and publish jobs can run for hours, so refresh every
+# 240s like proxy/ghcr.py instead of reusing the first token until it 401s.
 oci_token=""
+oci_token_time=0
 oci_get_token() {
-    if [[ -n "$oci_token" ]]; then return; fi
+    local now
+    now=$(date +%s)
+    if [[ -n "$oci_token" ]] && (( now - oci_token_time < 240 )); then
+        return 0
+    fi
 
     local cred_token
     if [[ -n "${GITHUB_TOKEN:-}" ]]; then
@@ -31,6 +38,7 @@ oci_get_token() {
         # Fallback: try the credential directly (some registries accept it)
         oci_token="$cred_token"
     fi
+    oci_token_time=$now
 }
 
 # Push a blob to the OCI registry, returns the digest
