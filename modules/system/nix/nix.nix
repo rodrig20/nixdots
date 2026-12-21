@@ -12,6 +12,9 @@ in
   options.systemSettings.nix.enable = lib.mkEnableOption "nix settings (flakes, GC, store)";
 
   config = lib.mkIf cfg.enable {
+    # Flake-only setup: channels are unused and would add out-of-lockfile state.
+    nix.channel.enable = false;
+
     # nh clean and nix.gc.automatic are mutually exclusive (nixpkgs warns if
     # both are on). When the host opts into nh clean, it owns generation GC.
     nix.gc = {
