@@ -24,6 +24,12 @@ jobs:
 
       - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
 
+      # Offline unit tests for proxy/ and lib/cache/; no token and no network.
+      - name: Test cache tooling
+        run: |
+          nix --accept-flake-config shell nixpkgs#python3 nixpkgs#jq --command \
+            python3 -m unittest discover -s tests -v
+
       # Reuse what publish-cache.yml already uploaded instead of rebuilding it.
       # Same as auto-update.yml: the GHCR package is public, so the proxy pulls
       # anonymously; a missing cache falls through to cache.nixos.org, so a PR

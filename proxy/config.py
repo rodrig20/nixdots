@@ -9,7 +9,7 @@ REPO = os.environ.get("NIXCACHE_REPO", "rodrig20/nixdots")
 REGISTRY = os.environ.get("NIXCACHE_REGISTRY", "ghcr.io")
 PORT = int(os.environ.get("NIXCACHE_PORT", "37515"))
 LISTEN_ADDR = os.environ.get("NIXCACHE_LISTEN", "127.0.0.1")
-GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", os.environ.get("GH_TOKEN", ""))
+GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
 def _default_index_dir() -> Path:
     # Honour an explicit NIXCACHE_INDEX_DIR first, then systemd's
     # $CACHE_DIRECTORY (set when the unit declares CacheDirectory=),
