@@ -51,6 +51,12 @@
       enable = true;
       hostName = "nixyo";
       protonVpn.enable = true;
+      dns = {
+        enable = true;
+        provider = "quad9";
+        dnsOverTls = "opportunistic";
+        dnssec = "allow-downgrade";
+      };
     };
     ssh.client.enable = true;
     audio.enable = true;
