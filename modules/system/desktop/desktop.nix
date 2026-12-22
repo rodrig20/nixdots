@@ -5,7 +5,15 @@ let
   cfg = config.systemSettings.desktop;
 in
 {
-  options.systemSettings.desktop.enable = lib.mkEnableOption "desktop (Hyprland + GDM + portals)";
+  options.systemSettings.desktop = {
+    enable = lib.mkEnableOption "desktop (Hyprland + GDM + portals)";
+
+    thumbnails.enable = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Thumbnail generation and quick previews for file managers (Nautilus).";
+    };
+  };
 
   config = lib.mkIf cfg.enable {
     services.displayManager = {
@@ -15,6 +23,13 @@ in
 
     # File manager trash support, MTP, etc.
     services.gvfs.enable = true;
+
+    # Thumbnails/previews for Nautilus (and other file managers).
+    services.tumbler.enable = cfg.thumbnails.enable;
+    services.gnome.sushi.enable = cfg.thumbnails.enable;
+    environment.systemPackages = lib.optionals cfg.thumbnails.enable [
+      pkgs.ffmpegthumbnailer
+    ];
 
     # Privilege escalation UI
     security.polkit.enable = true;
