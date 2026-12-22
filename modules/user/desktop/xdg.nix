@@ -1,11 +1,11 @@
-# Default applications by MIME type.
+# Default applications by MIME type and XDG user directories.
 { config, pkgs, lib, ... }:
 
 let
   cfg = config.userSettings.xdg;
 in
 {
-  options.userSettings.xdg.enable = lib.mkEnableOption "xdg default applications";
+  options.userSettings.xdg.enable = lib.mkEnableOption "xdg default applications and user dirs";
 
   config = lib.mkIf cfg.enable {
     xdg.mimeApps = {
@@ -39,5 +39,16 @@ in
         "audio/opus" = [ "mpv.desktop" ];
       };
     };
+
+    xdg.userDirs = {
+      enable = true;
+      createDirectories = true;
+    };
+
+    # mpv and Noctalia save screenshots here; guarantee it exists even before
+    # the first screenshot or if the directory was removed manually.
+    home.activation.ensureScreenshotsDir = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      $DRY_RUN_CMD mkdir -p "$HOME/Pictures/Screenshots"
+    '';
   };
 }
