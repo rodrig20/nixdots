@@ -9,3 +9,4 @@
 - [ ] Improve hyprland keybinds
 - [x] Add CI workflow to validate Nix
 - [ ] Add backups for persistent data
+- [ ] Add more templates/devShells
