@@ -44,7 +44,7 @@
     };
 
     gaze = {
-      url = "github:GunduLabs/gaze/v0.6.2";
+      url = "github:GunduLabs/gaze/v0.7.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -95,7 +95,7 @@
 
     # Google Antigravity CLI and apps
     antigravity-nix = {
-      url = "github:jacopone/antigravity-nix/v2.43.0-5263520628080640";
+      url = "github:jacopone/antigravity-nix/v2.43.1-4643048328658944";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
