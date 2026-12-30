@@ -16,6 +16,12 @@ in
       polarity = theme.polarity;
       fonts = theme.fonts pkgs;
       overlays.enable = true;
+      # Do not rebuild gtksourceview via package overlay: it is not in
+      # cache.nixos.org and runs flaky Xvfb tests (test-mark "cannot open display"),
+      # failing CI and forcing source builds of dependents like virt-manager.
+      # Home Manager already installs stylix.xml into ~/.local/share/gtksourceview-*/styles,
+      # which gtksourceview loads before system directories.
+      targets.gtksourceview.enable = false;
       targets.gnome.enable = true;
       targets.plymouth.enable = true;
       # System-wide GTK/Qt for root GUI apps. HM-only targets live in ./root.nix.
