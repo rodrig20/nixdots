@@ -380,6 +380,7 @@ let
   # $XDG_RUNTIME_DIR. OpenCode reads them at runtime via {file:...}.
   openrouterKeyFile = "${config.xdg.configHome}/opencode/openrouter-api-key";
   geminiKeyFile = "${config.xdg.configHome}/opencode/gemini-api-key";
+  nvidiaKeyFile = "${config.xdg.configHome}/opencode/nvidia-api-key";
 in
 {
   options.userSettings.programs.opencode = {
@@ -407,6 +408,19 @@ in
         Absolute path to a file containing the Google Gemini API key.
         OpenCode reads this file at runtime via `{file:...}` substitution.
         Defaults to the symlink created by agenix for `secrets/gemini-api-key.age`.
+      '';
+    };
+
+    nvidiaApiKeyFile = lib.mkOption {
+      type = lib.types.str;
+      default = nvidiaKeyFile;
+      description = ''
+        Absolute path to a file containing the NVIDIA API key.
+        OpenCode reads this file at runtime via `{file:...}` substitution,
+        so the key itself is never written to the Home Manager config
+        (and never ends up in the Nix store / published cache).
+        Defaults to the stable symlink created by agenix for
+        `secrets/nvidia-api-key.age`.
       '';
     };
 
@@ -493,6 +507,10 @@ in
       file = ../../../secrets/gemini-api-key.age;
       path = geminiKeyFile;
     };
+    age.secrets.nvidia-api-key = {
+      file = ../../../secrets/nvidia-api-key.age;
+      path = nvidiaKeyFile;
+    };
     programs.opencode = {
       enable = true;
       extraPackages = [ pkgs.git ] ++ cfg.extraPackages;
@@ -515,6 +533,14 @@ in
               name = "Google";
               options = {
                 apiKey = "{file:${cfg.geminiApiKeyFile}}";
+              };
+            };
+            nvidia = {
+              npm = "@ai-sdk/openai-compatible";
+              name = "Nvidia";
+              options = {
+                baseURL = "https://integrate.api.nvidia.com/v1";
+                apiKey = "{file:${cfg.nvidiaApiKeyFile}}";
               };
             };
           };
