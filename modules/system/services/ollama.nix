@@ -8,6 +8,13 @@ let
   # Anything else ("other") gets the stock build with no forced backend,
   # so a CPU-only or dGPU host never gets pointless Vulkan/IGPU flags.
   isIntelIGpu = config.hardware.pc.gpuVendor == "igpu_intel";
+
+  # ollama-vulkan 0.40.25/0.40.26 fails to build: llama.cpp's ggml-vulkan
+  # FetchContent tries to download shaderc from GitHub inside the Nix sandbox,
+  # so Hydra has no binary cached and source builds fail everywhere. Flip back
+  # to true once https://github.com/NixOS/nixpkgs/pull/606755 lands in our pin.
+  vulkanEnabled = false;
+  useVulkan = vulkanEnabled && isIntelIGpu;
 in
 {
   options.systemSettings.ollama.enable = lib.mkEnableOption "Ollama local LLM server";
@@ -23,7 +30,7 @@ in
       # Vulkan backend only on Intel iGPU (SYCL/oneAPI not packaged yet),
       # stock build elsewhere.
       package =
-        if isIntelIGpu then
+        if useVulkan then
           pkgs.ollama-vulkan
         else
           pkgs.ollama;
@@ -35,7 +42,7 @@ in
         # Default context window (num_ctx) for all models
         OLLAMA_CONTEXT_LENGTH = "102400";
       }
-      // lib.optionalAttrs isIntelIGpu {
+      // lib.optionalAttrs useVulkan {
         OLLAMA_VULKAN = "1";
         OLLAMA_IGPU_ENABLE = "1";
       };
