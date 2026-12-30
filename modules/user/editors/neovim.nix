@@ -248,7 +248,15 @@ in
         vim.lsp.config("nil_ls", {
           cmd = { "nil" },
           filetypes = { "nix" },
-          settings = { ["nil"] = { formatting = { command = { "alejandra" } } } },
+          settings = {
+            nix = {
+              flake = {
+                autoArchive = true,
+                autoEvalInputs = false,
+              },
+            },
+            formatting = { command = { "alejandra" } },
+          },
         })
         vim.lsp.enable("nil_ls")
         vim.lsp.config("lua_ls", {
