@@ -114,9 +114,6 @@ let
     share = "disabled";
     username = config.userSettings.name;
 
-    # New sessions start in plan mode (read-only analysis, no edits until you switch agent).
-    default_agent = "plan";
-
     # Local models via Ollama. Wired per-host via `useOllama`
     provider = lib.optionalAttrs cfg.useOllama {
       ollama = {
@@ -140,82 +137,68 @@ let
       tail_turns = 15;
     };
 
-    permission = {
-      read = {
-        "*" = lib.hm.dag.entryBefore [ "*.env" "*.env.*" "*.env.example" ] "allow";
-        "*.env" = lib.hm.dag.entryAfter [ "*" ] "deny";
-        "*.env.*" = lib.hm.dag.entryAfter [ "*" ] "deny";
-        "*.env.example" = lib.hm.dag.entryAfter [ "*.env" "*.env.*" ] "allow";
-      };
-      glob = "allow";
-      grep = "allow";
-      list = "allow";
-      webfetch = "allow";
-      websearch = "allow";
-      edit = "ask";
-      bash =
-        {
-          "*" = lib.hm.dag.entryBefore [
-            "git status*"
-            "git diff*"
-            "git log*"
-            "git show*"
-            "git blame*"
-            "git describe*"
-            "git rev-parse*"
-            "git ls-files*"
-            "git ls-tree*"
-            "git shortlog*"
-            "git remote -v"
-            "git config --get*"
-            "git tag --list*"
-            "git stash list*"
-            "git branch --list*"
-            "git branch -a"
-            "git branch -r"
-            "git commit*"
-            "nix flake check*"
-            "nix flake metadata*"
-            "nix eval*"
-            "nix path-info*"
-            "nix search*"
-            "nix why-depends*"
-            "nix build* --dry-run*"
-            "systemctl status*"
-          ] "ask";
-        }
-        // readOnlyRules
-        // {
-          "git status*" = lib.hm.dag.entryAfter [ "*" ] "allow";
-          "git diff*" = lib.hm.dag.entryAfter [ "*" ] "allow";
-          "git log*" = lib.hm.dag.entryAfter [ "*" ] "allow";
-          "git show*" = lib.hm.dag.entryAfter [ "*" ] "allow";
-          "git blame*" = lib.hm.dag.entryAfter [ "*" ] "allow";
-          "git describe*" = lib.hm.dag.entryAfter [ "*" ] "allow";
-          "git rev-parse*" = lib.hm.dag.entryAfter [ "*" ] "allow";
-          "git ls-files*" = lib.hm.dag.entryAfter [ "*" ] "allow";
-          "git ls-tree*" = lib.hm.dag.entryAfter [ "*" ] "allow";
-          "git shortlog*" = lib.hm.dag.entryAfter [ "*" ] "allow";
-          "git remote -v" = lib.hm.dag.entryAfter [ "*" ] "allow";
-          "git config --get*" = lib.hm.dag.entryAfter [ "*" ] "allow";
-          "git tag --list*" = lib.hm.dag.entryAfter [ "*" ] "allow";
-          "git stash list*" = lib.hm.dag.entryAfter [ "*" ] "allow";
-          # Listing branches is read-only, `git branch -D` deletes and still falls through to "*" = ask.
-          "git branch --list*" = lib.hm.dag.entryAfter [ "*" ] "allow";
-          "git branch -a" = lib.hm.dag.entryAfter [ "*" ] "allow";
-          "git branch -r" = lib.hm.dag.entryAfter [ "*" ] "allow";
-          # /commit only drafts the message, never runs git commit.
-          "git commit*" = lib.hm.dag.entryAfter [ "*" ] "deny";
-          "nix flake check*" = lib.hm.dag.entryAfter [ "*" ] "allow";
-          "nix flake metadata*" = lib.hm.dag.entryAfter [ "*" ] "allow";
-          "nix eval*" = lib.hm.dag.entryAfter [ "*" ] "allow";
-          "nix path-info*" = lib.hm.dag.entryAfter [ "*" ] "allow";
-          "nix search*" = lib.hm.dag.entryAfter [ "*" ] "allow";
-          "nix why-depends*" = lib.hm.dag.entryAfter [ "*" ] "allow";
-          "nix build* --dry-run*" = lib.hm.dag.entryAfter [ "*" ] "allow";
-          "systemctl status*" = lib.hm.dag.entryAfter [ "*" ] "allow";
-        };
-    };
+    # V2 permissions format (replaces V1 `permission` object).
+    # Rules are applied in order; last match wins. Global permissions apply first,
+    # then agent-specific permissions are appended.
+    permissions = [
+      # Base: allow all reads
+      { action = "read"; resource = "*"; effect = "allow"; }
+      # Deny .env files (more specific rules win)
+      { action = "read"; resource = "*.env"; effect = "deny"; }
+      { action = "read"; resource = "*.env.*"; effect = "deny"; }
+      { action = "read"; resource = "*.env.example"; effect = "allow"; }
+
+      # Allow glob, grep, list, webfetch, websearch
+      { action = "glob"; resource = "*"; effect = "allow"; }
+      { action = "grep"; resource = "*"; effect = "allow"; }
+      { action = "list"; resource = "*"; effect = "allow"; }
+      { action = "webfetch"; resource = "*"; effect = "allow"; }
+      { action = "websearch"; resource = "*"; effect = "allow"; }
+
+      # Edit: ask by default (agents can override)
+      { action = "edit"; resource = "*"; effect = "ask"; }
+
+      # Shell: ask by default, then allow specific read-only commands
+      { action = "shell"; resource = "*"; effect = "ask"; }
+    ]
+      ++ (lib.map (cmd: { action = "shell"; resource = "${cmd}*"; effect = "allow"; }) readOnlyCommands)
+      ++ [
+        # Git read-only commands - allow
+        { action = "shell"; resource = "git status *"; effect = "allow"; }
+        { action = "shell"; resource = "git diff *"; effect = "allow"; }
+        { action = "shell"; resource = "git log *"; effect = "allow"; }
+        { action = "shell"; resource = "git show *"; effect = "allow"; }
+        { action = "shell"; resource = "git blame *"; effect = "allow"; }
+        { action = "shell"; resource = "git describe *"; effect = "allow"; }
+        { action = "shell"; resource = "git rev-parse *"; effect = "allow"; }
+        { action = "shell"; resource = "git ls-files *"; effect = "allow"; }
+        { action = "shell"; resource = "git ls-tree *"; effect = "allow"; }
+        { action = "shell"; resource = "git shortlog *"; effect = "allow"; }
+        { action = "shell"; resource = "git remote -v"; effect = "allow"; }
+        { action = "shell"; resource = "git config --get *"; effect = "allow"; }
+        { action = "shell"; resource = "git tag --list *"; effect = "allow"; }
+        { action = "shell"; resource = "git stash list *"; effect = "allow"; }
+        { action = "shell"; resource = "git branch --list *"; effect = "allow"; }
+        { action = "shell"; resource = "git branch -a"; effect = "allow"; }
+        { action = "shell"; resource = "git branch -r"; effect = "allow"; }
+
+        # Git commit - deny
+        { action = "shell"; resource = "git commit *"; effect = "deny"; }
+
+        # Nix commands - allow
+        { action = "shell"; resource = "nix flake check *"; effect = "allow"; }
+        { action = "shell"; resource = "nix flake metadata *"; effect = "allow"; }
+        { action = "shell"; resource = "nix eval *"; effect = "allow"; }
+        { action = "shell"; resource = "nix path-info *"; effect = "allow"; }
+        { action = "shell"; resource = "nix search *"; effect = "allow"; }
+        { action = "shell"; resource = "nix why-depends *"; effect = "allow"; }
+        { action = "shell"; resource = "nix build * --dry-run *"; effect = "allow"; }
+
+        # Systemctl status - allow
+        { action = "shell"; resource = "systemctl status *"; effect = "allow"; }
+      ];
+
+    default_agent = "plan";
   };
 
   defaultCommands = {
@@ -327,6 +310,12 @@ let
           resource: "*"
           effect: allow
         - action: edit
+          resource: "*"
+          effect: deny
+        - action: write
+          resource: "*"
+          effect: deny
+        - action: patch
           resource: "*"
           effect: deny
         - action: subagent
