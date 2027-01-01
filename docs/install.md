@@ -243,6 +243,14 @@ Currently available:
 | Template | Purpose |
 |---|---|
 | `base` | Minimal `flake.nix` (`nixpkgs` input + empty `devShells.default`) with a `.envrc` for direnv; extend it as you go |
+| `python` | Python 3.12 with `uv`, `ruff`, `mypy`, `pytest`, `debugpy`, optional `poetry` |
+| `rust` | Rust with `cargo`, `rust-analyzer`, `rustfmt`, `clippy`, `cargo-audit`, `cargo-tarpaulin` |
+| `c` | C/C++ with `clang`, `cmake`, `clangd`, `clang-format`, `gdb`, `lldb`, `bear` |
+| `latex` | LaTeX with `texlive`, `latexmk`, `latexindent`, `chktex`, `texlab`, `biber` |
+| `docker` | Docker with `docker`, `docker-compose`, `buildx`, `dive`, `hadolint`, `crane`, `skopeo` |
+| `android` | Android with SDK, `Gradle`, `Kotlin`, `ktlint`, `detekt`, `kotlin-language-server` |
+| `node` | Node.js 22 with `pnpm`, `biome`, `typescript`, `typescript-language-server`, `vitest` |
+| `nix` | Nix with `nil`, `nixpkgs-fmt`, `statix`, `nixos-options`, `nixpkgs-review` |
 
 Each generated project is a single self-contained `flake.nix` with no pre-defined structure. It ships a `.envrc` for **direnv** (enabled via `userSettings.programs.direnv`): `cd` into the project and its devShell packages join your *current* shell (zsh aliases, starship, fzf stay intact). Authorize it once per project with `direnv allow`.
 

@@ -143,6 +143,38 @@
           path = ./templates/base;
           description = "Base project dev shell for compilers/parsers and general development";
         };
+        python = {
+          path = ./templates/python;
+          description = "Python 3.12 with uv, ruff, mypy, pytest, debugpy, optional poetry";
+        };
+        rust = {
+          path = ./templates/rust;
+          description = "Rust with cargo, rust-analyzer, rustfmt, clippy, cargo-audit";
+        };
+        c = {
+          path = ./templates/c;
+          description = "C/C++ with clang, cmake, clangd, clang-format, gdb, lldb, bear";
+        };
+        latex = {
+          path = ./templates/latex;
+          description = "LaTeX with texlive, latexmk, latexindent, chktex, texlab, biber";
+        };
+        docker = {
+          path = ./templates/docker;
+          description = "Docker with docker, docker-compose, buildx, dive, hadolint, crane";
+        };
+        android = {
+          path = ./templates/android;
+          description = "Android with SDK, Gradle, Kotlin, ktlint, detekt, kotlin-language-server";
+        };
+        node = {
+          path = ./templates/node;
+          description = "Node.js 22 with pnpm, biome, typescript, typescript-language-server, vitest";
+        };
+        nix = {
+          path = ./templates/nix;
+          description = "Nix with nil, nixpkgs-fmt, statix, nixos-options, nixpkgs-review";
+        };
       };
 
       packages.${system}.install-host = installHost;

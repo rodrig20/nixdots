@@ -9,5 +9,5 @@
 - [ ] Improve hyprland keybinds
 - [x] Add CI workflow to validate Nix
 - [ ] Add backups for persistent data
-- [ ] Add more templates/devShells
+- [x] Add more templates/devShells
 - [x] Fix opencode agents
