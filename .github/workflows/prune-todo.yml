@@ -21,14 +21,13 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          persist-credentials: false
+          token: ${{ secrets.GITHUB_TOKEN }}
+          # persist-credentials: true (default) configures git to use the token
 
-      # persist-credentials: false keeps the token out of .git/config; restore
-      # it via the gh credential helper so the push below can authenticate.
-      - name: Configure git authentication
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh auth setup-git
+      - name: Configure git user
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
       - name: Remove completed items
         run: |
@@ -45,10 +44,6 @@ jobs:
             echo "No completed items to remove."
             exit 0
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add TODO.md
           git commit -m "chore: prune completed TODO items (auto)"
-          git fetch origin main:refs/remotes/origin/main
-          git rebase origin/main
           git push origin HEAD:main
